@@ -1,18 +1,32 @@
 // components/HospitalManagement.tsx
 "use client";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail } from 'lucide-react';
 
 interface Hospital {
   id: number;
   name: string;
-  address: string;
-  phone: string;
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+  phoneNumber: string;
   email: string;
   type: 'General' | 'Specialty' | 'Emergency';
   status: 'Active' | 'Inactive';
   beds: number;
-}
+  specialties: string[];
+  isActive: Boolean;
+  capacity: {
+    totalBeds: number;
+    availableBeds: number;
+    emergencyBeds: number;
+    icuBeds: number;
+  };
+};
 
 export const HospitalManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -20,43 +34,64 @@ export const HospitalManagement: React.FC = () => {
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Mock data
-  const hospitals: Hospital[] = [
-    {
-      id: 1,
-      name: 'City General Hospital',
-      address: '123 Main St, Colombo',
-      phone: '+94 11 123 4567',
-      email: 'info@citygeneral.lk',
-      type: 'General',
-      status: 'Active',
-      beds: 250,
-    },
-    {
-      id: 2,
-      name: 'Heart Care Center',
-      address: '456 Health Ave, Kandy',
-      phone: '+94 81 987 6543',
-      email: 'contact@heartcare.lk',
-      type: 'Specialty',
-      status: 'Active',
-      beds: 100,
-    },
-    {
-      id: 3,
-      name: 'Emergency Medical Center',
-      address: '789 Emergency Rd, Galle',
-      phone: '+94 91 555 0123',
-      email: 'emergency@emc.lk',
-      type: 'Emergency',
-      status: 'Active',
-      beds: 75,
-    },
-  ];
+//   const hospitals: Hospital[] = [
+//     {
+//       id: 1,
+//       name: 'City General Hospital',
+//       address: '123 Main St, Colombo',
+//       phone: '+94 11 123 4567',
+//       email: 'info@citygeneral.lk',
+//       type: 'General',
+//       status: 'Active',
+//       beds: 250,
+//     },
+//     {
+//       id: 2,
+//       name: 'Heart Care Center',
+//       address: '456 Health Ave, Kandy',
+//       phone: '+94 81 987 6543',
+//       email: 'contact@heartcare.lk',
+//       type: 'Specialty',
+//       status: 'Active',
+//       beds: 100,
+//     },
+//     {
+//       id: 3,
+//       name: 'Emergency Medical Center',
+//       address: '789 Emergency Rd, Galle',
+//       phone: '+94 91 555 0123',
+//       email: 'emergency@emc.lk',
+//       type: 'Emergency',
+//       status: 'Active',
+//       beds: 75,
+//     },
+//   ];
+
+  const [hospitals, setHospitals] = useState<Hospital[]>([]);
 
   const filteredHospitals = hospitals.filter(hospital =>
     hospital.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    hospital.address.toLowerCase().includes(searchTerm.toLowerCase())
+    hospital.address.street.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    hospital.address.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    hospital.address.state.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    hospital.address.country.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  console.log(filteredHospitals)
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/hospitals")
+    .then((res) => res.json())
+    .then((data) => {
+        if (data.success && Array.isArray(data.hospitals)) {
+            console.log(data.hospitals)
+            setHospitals(data.hospitals || []);
+        } else {
+            console.log("Unexpected API response");
+        }
+    })
+    .catch(err => console.error("Failed to fetch hospitals", err));
+  }, []);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -98,19 +133,36 @@ export const HospitalManagement: React.FC = () => {
 
       {/* Hospital Cards - Mobile Responsive */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-        {filteredHospitals.map((hospital) => (
-          <div key={hospital.id} className="bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+        {filteredHospitals.map((hospital, index) => (
+          <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
             <div className="p-4 sm:p-6">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">{hospital.name}</h3>
-                  <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                  {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                     hospital.type === 'General' ? 'bg-blue-100 text-blue-800' :
                     hospital.type === 'Specialty' ? 'bg-purple-100 text-purple-800' :
                     'bg-red-100 text-red-800'
                   }`}>
                     {hospital.type}
-                  </span>
+                  </span>  */}
+
+                  {/* Specialties */}
+                  <div className='flex flex-wrap gap-3'>
+                    {hospital.specialties.map((specialty, index) => (
+                        <span 
+                            key={index}
+                            className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                                hospital.type === 'General' ? 'bg-blue-100 text-blue-800' :
+                                hospital.type === 'Specialty' ? 'bg-purple-100 text-purple-800' :
+                                'bg-red-100 text-red-800'}`
+                            }       
+                        >
+                            {specialty}
+                        </span>
+                    ))}
+                  </div>
+                  
                 </div>
                 <div className="flex space-x-2">
                   <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors">
@@ -125,11 +177,19 @@ export const HospitalManagement: React.FC = () => {
               <div className="space-y-2 text-sm text-gray-600">
                 <div className="flex items-center">
                   <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{hospital.address}</span>
+                  <span className="truncate">
+                    {[
+                        hospital.address.street,
+                        hospital.address.city,
+                        hospital.address.state,
+                        hospital.address.zipCode,
+                        hospital.address.country,
+                    ].filter(Boolean).join(", ")}
+                  </span>
                 </div>
                 <div className="flex items-center">
                   <Phone className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span>{hospital.phone}</span>
+                  <span>{hospital.phoneNumber}</span>
                 </div>
                 <div className="flex items-center">
                   <Mail className="w-4 h-4 mr-2 flex-shrink-0" />
@@ -143,9 +203,9 @@ export const HospitalManagement: React.FC = () => {
                   <span className="font-medium text-gray-900">{hospital.beds}</span>
                 </div>
                 <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                  hospital.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                  hospital.isActive === true ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                 }`}>
-                  {hospital.status}
+                  {hospital.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
             </div>
