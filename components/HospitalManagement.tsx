@@ -79,6 +79,7 @@ export const HospitalManagement: React.FC = () => {
 
   console.log(filteredHospitals)
 
+  // Fetching hospital data
   useEffect(() => {
     fetch("http://localhost:5000/api/hospitals")
     .then((res) => res.json())
@@ -148,7 +149,7 @@ export const HospitalManagement: React.FC = () => {
                   </span>  */}
 
                   {/* Specialties */}
-                  <div className='flex flex-wrap gap-3'>
+                  <div className='flex gap-3'>
                     {hospital.specialties.map((specialty, index) => (
                         <span 
                             key={index}
