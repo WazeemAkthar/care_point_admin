@@ -1,13 +1,22 @@
 // components/DoctorManagement.tsx
 "use client";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserCheck, Plus, Search, Edit, Trash2, Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 interface Doctor {
   id: number;
   name: string;
-  specialty: string;
-  hospital: string;
+  specialization: string;
+  hospital: {
+    name: string,
+    address: {
+        street: string;
+        city: string;
+        state: string;
+        zipCode: string;
+        country: string;
+    };
+  };
   phone: string;
   email: string;
   experience: number;
@@ -22,61 +31,63 @@ export const DoctorManagement: React.FC = () => {
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Mock data
-  const doctors: Doctor[] = [
-    {
-      id: 1,
-      name: 'Dr. Samantha Perera',
-      specialty: 'Cardiology',
-      hospital: 'City General Hospital',
-      phone: '+94 77 123 4567',
-      email: 'samantha.perera@hospital.lk',
-      experience: 15,
-      status: 'Active',
-      schedule: 'Mon-Fri 9:00-17:00',
-      patients: 45,
-    },
-    {
-      id: 2,
-      name: 'Dr. Rajesh Silva',
-      specialty: 'Neurology',
-      hospital: 'Heart Care Center',
-      phone: '+94 71 987 6543',
-      email: 'rajesh.silva@heartcare.lk',
-      experience: 12,
-      status: 'Active',
-      schedule: 'Mon-Wed 10:00-18:00',
-      patients: 38,
-    },
-    {
-      id: 3,
-      name: 'Dr. Priya Fernando',
-      specialty: 'Emergency Medicine',
-      hospital: 'Emergency Medical Center',
-      phone: '+94 76 555 0123',
-      email: 'priya.fernando@emc.lk',
-      experience: 8,
-      status: 'On Leave',
-      schedule: '24/7 Shifts',
-      patients: 62,
-    },
-    {
-      id: 4,
-      name: 'Dr. Anil Wickramasinghe',
-      specialty: 'Orthopedics',
-      hospital: 'City General Hospital',
-      phone: '+94 75 444 0987',
-      email: 'anil.wickrama@hospital.lk',
-      experience: 20,
-      status: 'Active',
-      schedule: 'Tue-Sat 8:00-16:00',
-      patients: 52,
-    },
-  ];
+//   const doctors: Doctor[] = [
+//     {
+//       id: 1,
+//       name: 'Dr. Samantha Perera',
+//       specialty: 'Cardiology',
+//       hospital: 'City General Hospital',
+//       phone: '+94 77 123 4567',
+//       email: 'samantha.perera@hospital.lk',
+//       experience: 15,
+//       status: 'Active',
+//       schedule: 'Mon-Fri 9:00-17:00',
+//       patients: 45,
+//     },
+//     {
+//       id: 2,
+//       name: 'Dr. Rajesh Silva',
+//       specialty: 'Neurology',
+//       hospital: 'Heart Care Center',
+//       phone: '+94 71 987 6543',
+//       email: 'rajesh.silva@heartcare.lk',
+//       experience: 12,
+//       status: 'Active',
+//       schedule: 'Mon-Wed 10:00-18:00',
+//       patients: 38,
+//     },
+//     {
+//       id: 3,
+//       name: 'Dr. Priya Fernando',
+//       specialty: 'Emergency Medicine',
+//       hospital: 'Emergency Medical Center',
+//       phone: '+94 76 555 0123',
+//       email: 'priya.fernando@emc.lk',
+//       experience: 8,
+//       status: 'On Leave',
+//       schedule: '24/7 Shifts',
+//       patients: 62,
+//     },
+//     {
+//       id: 4,
+//       name: 'Dr. Anil Wickramasinghe',
+//       specialty: 'Orthopedics',
+//       hospital: 'City General Hospital',
+//       phone: '+94 75 444 0987',
+//       email: 'anil.wickrama@hospital.lk',
+//       experience: 20,
+//       status: 'Active',
+//       schedule: 'Tue-Sat 8:00-16:00',
+//       patients: 52,
+//     },
+//   ];
+
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
 
   const filteredDoctors = doctors.filter(doctor =>
     doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    doctor.specialty.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    doctor.hospital.toLowerCase().includes(searchTerm.toLowerCase())
+    doctor.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    doctor.hospital.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusColor = (status: string) => {
@@ -92,6 +103,17 @@ export const DoctorManagement: React.FC = () => {
     }
   };
 
+  // Fetching doctor data
+  useEffect(() => {
+    fetch("http://localhost:5000/api/doctors")
+    .then((res) => res.json())
+    .then((data) => {
+        // console.log(data)
+        setDoctors(data)
+    })
+    .catch(err => console.error("Failed to fetch doctors", err));
+  }, []);
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -100,7 +122,7 @@ export const DoctorManagement: React.FC = () => {
           Doctor Management
         </h2>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {setShowAddModal(true)}}
           className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -139,7 +161,7 @@ export const DoctorManagement: React.FC = () => {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">{doctor.name}</h3>
-                  <p className="text-sm text-blue-600 font-medium mb-2">{doctor.specialty}</p>
+                  <p className="text-sm text-blue-600 font-medium mb-2">{doctor.specialization}</p>
                   <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(doctor.status)}`}>
                     {doctor.status}
                   </span>
@@ -157,7 +179,7 @@ export const DoctorManagement: React.FC = () => {
               <div className="space-y-2 text-sm text-gray-600 mb-4">
                 <div className="flex items-center">
                   <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{doctor.hospital}</span>
+                  <span className="truncate">{doctor.hospital.name}</span>
                 </div>
                 <div className="flex items-center">
                   <Phone className="w-4 h-4 mr-2 flex-shrink-0" />
