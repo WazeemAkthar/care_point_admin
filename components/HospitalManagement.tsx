@@ -203,7 +203,7 @@ export const HospitalManagement: React.FC = () => {
                   </span>  */}
 
                   {/* Specialties */}
-                  <div className='flex gap-3'>
+                  <div className='flex flex-wrap gap-3'>
                     {hospital.specialties.map((specialty, index) => (
                         <span 
                             key={index}

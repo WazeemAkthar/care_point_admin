@@ -255,7 +255,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
             }
         })
         .catch(err => console.error("Failed to fetch hospitals", err));
-    }, []);
+    }, [selectedHospitalId]);
 
     return (
         <div className='fixed inset-0 bg-gray-400/30 backdrop-blur-md w-full h-full flex items-center justify-center z-50 p-10'>

@@ -2,6 +2,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { UserCheck, Plus, Search, Edit, Trash2, Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { AddDoctorModal } from './AddDoctorModal';
 
 interface Doctor {
   id: number;
@@ -21,7 +22,7 @@ interface Doctor {
   email: string;
   experience: number;
   status: 'Active' | 'Inactive' | 'On Leave';
-  schedule: string;
+  availableDays: string[];
   patients: number;
 }
 
@@ -116,6 +117,11 @@ export const DoctorManagement: React.FC = () => {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+
+      {showAddModal && (
+        <AddDoctorModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center">
           <UserCheck className="w-6 h-6 sm:w-7 sm:h-7 mr-2 text-blue-600" />
@@ -194,7 +200,7 @@ export const DoctorManagement: React.FC = () => {
                 </div>
                 <div className="flex items-center">
                   <Clock className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{doctor.schedule}</span>
+                  <span className="truncate">{doctor.availableDays.join(", ")}</span>
                 </div>
               </div>
 
