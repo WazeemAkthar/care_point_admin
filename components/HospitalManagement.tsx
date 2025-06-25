@@ -5,6 +5,7 @@ import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail, FormInput, 
 import { AddHospitalModal } from './AddHospitalModal';
 import { ConfirmModal } from './ConfirmModal';
 import toast from 'react-hot-toast';
+import { UpdateHopitalModal } from './UpdateHopitalModal';
 
 interface Hospital {
   id: number;
@@ -36,6 +37,7 @@ export const HospitalManagement: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [selectedHospitalId, setSelectedHospitalId] = useState<number | null>(null);
 
   // Mock data
@@ -84,6 +86,7 @@ export const HospitalManagement: React.FC = () => {
 
   console.log(filteredHospitals)
 
+  // Delete a hospital
   const handleDelete = async () => {
     try {
         const response = await fetch(`http://localhost:5000/api/hospitals/${selectedHospitalId}`, {
@@ -126,6 +129,11 @@ export const HospitalManagement: React.FC = () => {
         {/* Add hospitals modal */}
         {showAddModal && (
             <AddHospitalModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+        )}
+
+        {/* Update hospital modal */}
+        {showUpdateModal && (
+            <UpdateHopitalModal isModalOpen={showUpdateModal} onClose={() => setShowUpdateModal(false)} selectedHospitalId={selectedHospitalId} />
         )}
 
         {/* Modal to confirm deleting a hospital */}
@@ -212,7 +220,13 @@ export const HospitalManagement: React.FC = () => {
                   
                 </div>
                 <div className="flex space-x-2">
-                  <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors">
+                  <button 
+                    className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                    onClick={() => {
+                        setShowUpdateModal(true)
+                        setSelectedHospitalId(hospital.id)
+                    }}
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button 
