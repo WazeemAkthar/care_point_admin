@@ -1,7 +1,8 @@
 // components/HospitalManagement.tsx
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail } from 'lucide-react';
+import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail, FormInput, X } from 'lucide-react';
+import { AddHospitalModal } from './AddHospitalModal';
 
 interface Hospital {
   id: number;
@@ -85,7 +86,7 @@ export const HospitalManagement: React.FC = () => {
     .then((res) => res.json())
     .then((data) => {
         if (data.success && Array.isArray(data.hospitals)) {
-            console.log(data.hospitals)
+            // console.log(data.hospitals)
             setHospitals(data.hospitals || []);
         } else {
             console.log("Unexpected API response");
@@ -96,13 +97,21 @@ export const HospitalManagement: React.FC = () => {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+        {/* Add hospitals modal */}
+        {showAddModal && (
+            <AddHospitalModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+        )}
+
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center">
           <Building2 className="w-6 h-6 sm:w-7 sm:h-7 mr-2 text-blue-600" />
           Hospital Management
         </h2>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+            setShowAddModal(true)
+            console.log(showAddModal)
+        }}
           className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -221,6 +230,8 @@ export const HospitalManagement: React.FC = () => {
           <p className="text-gray-500">No hospitals found matching your search.</p>
         </div>
       )}
+
+      
     </div>
   );
 };
