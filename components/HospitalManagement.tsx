@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail, FormInput, X } from 'lucide-react';
 import { AddHospitalModal } from './AddHospitalModal';
+import { ConfirmModal } from './ConfirmModal';
+import toast from 'react-hot-toast';
 
 interface Hospital {
   id: number;
@@ -33,6 +35,8 @@ export const HospitalManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+  const [selectedHospitalId, setSelectedHospitalId] = useState<number | null>(null);
 
   // Mock data
 //   const hospitals: Hospital[] = [
@@ -80,6 +84,28 @@ export const HospitalManagement: React.FC = () => {
 
   console.log(filteredHospitals)
 
+  const handleDelete = async () => {
+    try {
+        const response = await fetch(`http://localhost:5000/api/hospitals/${selectedHospitalId}`, {
+            method: "DELETE",
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Remove deleted hospital from the list
+            setHospitals(prev => prev.filter(h => h.id !== selectedHospitalId));
+            setShowDeleteConfirmModal(false);
+            setSelectedHospitalId(null);
+            toast.success("Hospital deleted successfully");
+        } else {
+            console.error(data.message || "Filed to delete the hospital");
+        }
+    } catch (error) {
+        console.error("Error deleting hospital: ", error);
+    }
+  }
+
   // Fetching hospital data
   useEffect(() => {
     fetch("http://localhost:5000/api/hospitals")
@@ -101,6 +127,17 @@ export const HospitalManagement: React.FC = () => {
         {showAddModal && (
             <AddHospitalModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
         )}
+
+        {/* Modal to confirm deleting a hospital */}
+        <ConfirmModal 
+            isOpen={showDeleteConfirmModal} 
+            message='Are you sure you want to delete this hospital?'
+            onConfirm={handleDelete}
+            onCancel={() => {
+                setShowDeleteConfirmModal(false)
+                setSelectedHospitalId(null)
+            }}
+        />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center">
@@ -178,7 +215,13 @@ export const HospitalManagement: React.FC = () => {
                   <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors">
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors">
+                  <button 
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                    onClick={() => {
+                        setShowDeleteConfirmModal(true)
+                        setSelectedHospitalId(hospital.id)
+                    }}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

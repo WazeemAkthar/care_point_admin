@@ -2,6 +2,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 interface AddHospitalModalProps {
     isModalOpen: boolean;
@@ -195,17 +196,6 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
 
             
         } 
-        // else if (name.includes("capacity.")) {
-        //     const field = name.split(".")[1];
-
-        //     setFormData(prev => ({
-        //         ...prev,
-        //         capacity: {
-        //             ...prev.capacity,
-        //             [field]: value === "" ? 0 : Number(value)
-        //         }
-        //     }));
-        // } 
         else if (name === "emergencyServices") {
             setFormData(prev => ({
                 ...prev,
@@ -241,14 +231,17 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
 
             if (response.ok) {
                 // Success
+                toast.success("Hospital added successfully!");
                 onClose();
             } else {
                 // Eroor handling
                 setError(result.message || "Failed to submit");
+                toast.error(result.message || "Failed to submit")
             }
         } catch (error) {
             console.log("Error submitting form: ", error);
             setError("An error occured. Please try again");
+            toast.error("An error occurred. Please try again");
         } finally {
             setIsLoading(false);
         }
@@ -367,9 +360,7 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
                                 {isLoading ? "Submitting..." : "Submit"}
                             </button>
                         </div>
-                    </div>
-
-                    
+                    </div>                    
                 </form>
             </div>
         </div>

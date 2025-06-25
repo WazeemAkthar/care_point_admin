@@ -3,6 +3,7 @@ import React from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { LoginPage } from '@/components/LoginPage';
 import { AdminDashboard } from '@/components/AdminDashboard';
+import { Toaster } from 'react-hot-toast';
 
 export const CarePointApp: React.FC = () => {
   const { isAuthenticated, user, login, logout } = useAuth();
@@ -21,5 +22,10 @@ export const CarePointApp: React.FC = () => {
     );
   }
 
-  return <AdminDashboard user={user} onLogout={logout} />;
+  return (
+    <>
+      <AdminDashboard user={user} onLogout={logout} />
+      <Toaster position='top-right' />
+    </>
+  );
 };
