@@ -3,9 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { UserCheck, Plus, Search, Edit, Trash2, Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { AddDoctorModal } from './AddDoctorModal';
+import { ConfirmModal } from './ConfirmModal';
+import toast from 'react-hot-toast';
+import { UpdateDoctorModal } from './UpdateDoctorModal';
 
 interface Doctor {
-  id: number;
+  id: string;
   name: string;
   specialization: string;
   hospital: {
@@ -30,6 +33,9 @@ export const DoctorManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
 
   // Mock data
 //   const doctors: Doctor[] = [
@@ -88,7 +94,7 @@ export const DoctorManagement: React.FC = () => {
   const filteredDoctors = doctors.filter(doctor =>
     doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     doctor.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    doctor.hospital.name.toLowerCase().includes(searchTerm.toLowerCase())
+    (doctor.hospital?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false)
   );
 
   const getStatusColor = (status: string) => {
@@ -104,6 +110,31 @@ export const DoctorManagement: React.FC = () => {
     }
   };
 
+  // Delete a doctor
+  const handleDelete = async () => {
+    try {
+        const response = await fetch(`http://localhost:5000/api/doctors/${selectedDoctorId}`, {
+            method: "DELETE",
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Delete doctor account
+            setDoctors(prev => prev.filter(doc => doc.id !== selectedDoctorId));
+            setShowDeleteConfirmModal(false);
+            setSelectedDoctorId(null);
+            toast.success("Doctor deleted successfully");
+        } else {
+            console.log(data.message || "Failed to delete the doctor");
+            toast.error(data.message || "Failed to delete the doctor");
+        }
+    } catch (error) {
+        console.error("Error deleting doctor: ", error);
+        toast.error(`Error deleting hospitals: ${error}`);
+    }
+  }
+
   // Fetching doctor data
   useEffect(() => {
     fetch("http://localhost:5000/api/doctors")
@@ -118,8 +149,27 @@ export const DoctorManagement: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
 
+      {/* Add Doctor Modal */}
       {showAddModal && (
         <AddDoctorModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+      )}
+
+      {/* Update Doctor Modal */}
+      {showUpdateModal && (
+        <UpdateDoctorModal isModalOpen={showAddModal} onClose={() => setShowUpdateModal(false)} selectedDoctorId={selectedDoctorId} />
+      )}
+
+      {/* Delete Confirm Modal */}
+      {showDeleteConfirmModal && (
+        <ConfirmModal 
+            isOpen={showDeleteConfirmModal}  
+            message='Are you sure you want to delete this doctor?'
+            onConfirm={handleDelete}
+            onCancel={() => {
+                setShowDeleteConfirmModal(false)
+                setSelectedDoctorId(null)
+            }}
+        />
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -171,15 +221,28 @@ export const DoctorManagement: React.FC = () => {
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">{doctor.name}</h3>
                   <p className="text-sm text-blue-600 font-medium mb-2">{doctor.specialization}</p>
-                  <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(doctor.status)}`}>
+                  {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(doctor.status)}`}>
                     {doctor.status}
-                  </span>
+                  </span> */}
                 </div>
                 <div className="flex space-x-2">
-                  <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors">
+                  <button 
+                    className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                    onClick={() => {
+                        setShowUpdateModal(true)
+                        setSelectedDoctorId(doctor.id)
+                    }}
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors">
+                  <button 
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                    onClick={() => {
+                        setShowDeleteConfirmModal(true)
+                        setSelectedDoctorId(doctor.id)
+                        console.log(doctor.id)
+                    }}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -188,7 +251,9 @@ export const DoctorManagement: React.FC = () => {
               <div className="space-y-2 text-sm text-gray-600 mb-4">
                 <div className="flex items-center">
                   <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{doctor.hospital.name}</span>
+                  <span className="truncate">
+                    {doctor.hospital?.name || ""}
+                  </span>
                 </div>
                 <div className="flex items-center">
                   <Phone className="w-4 h-4 mr-2 flex-shrink-0" />
@@ -204,7 +269,7 @@ export const DoctorManagement: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+              {/* <div className="pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
                 <div className="text-center">
                   <p className="text-2xl font-bold text-blue-600">{doctor.experience}</p>
                   <p className="text-xs text-gray-500">Years Experience</p>
@@ -213,7 +278,7 @@ export const DoctorManagement: React.FC = () => {
                   <p className="text-2xl font-bold text-green-600">{doctor.patients}</p>
                   <p className="text-xs text-gray-500">Current Patients</p>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         ))}

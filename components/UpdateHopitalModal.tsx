@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 interface UpdateHospitalModalProps {
     isModalOpen: boolean;
     onClose: () => void;
-    selectedHospitalId: number | null
+    selectedHospitalId: string | null
 }
 
 interface FormData {
@@ -19,35 +19,14 @@ interface FormData {
     };
     phoneNumber: string;
     email: string;
-    website?: string;
     specialties: string[];
-    description?: string;
     capacity: {
         totalBeds: number;
         availableBeds: number;
         emergencyBeds: number;
         icuBeds: number;
     };
-    services: string[];
-    rating?: number;
     isActive: boolean;
-    establishedYear?: number;
-    licenseNumber: string;
-    accreditation?: string[];
-    emergencyServices: boolean;
-    coordinates?: {
-        latitude: number;
-        longitude: number;
-    };
-    workingHours: {
-        monday: { open: string; close: string };
-        tuesday: { open: string; close: string };
-        wednesday: { open: string; close: string };
-        thursday: { open: string; close: string };
-        friday: { open: string; close: string };
-        saturday: { open: string; close: string };
-        sunday: { open: string; close: string };
-    };
 }
 
 export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
@@ -83,29 +62,6 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
         "Rehabilitation Medicine",
     ];
 
-    const servicesOptions = [
-        "Emergency Room",
-        "Intensive Care Unit (ICU)",
-        "Operating Rooms",
-        "Laboratory Services",
-        "Radiology and Imaging",
-        "Pharmacy",
-        "Blood Bank",
-        "Dialysis",
-        "Physical Therapy",
-        "Occupational Therapy",
-        "Maternity Ward",
-        "Pediatric Care",
-        "Mental Health Services",
-        "Ambulance Services",
-        "Home Healthcare",
-        "Telemedicine",
-        "Surgical Services",
-        "Diagnostic Services",
-        "Preventive Care",
-        "Rehabilitation Services",
-    ];
-
     const [formData, setFormData] = useState<FormData>({
         name: "",
         address: {
@@ -117,35 +73,14 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
         },
         phoneNumber: "",
         email: "",
-        website: "",
         specialties: [],
-        description: "",
         capacity: {
             totalBeds: 0,
             availableBeds: 0,
             emergencyBeds: 0,
             icuBeds: 0,
         },
-        services: [],
-        rating: 0,
         isActive: true,
-        establishedYear: 0,
-        licenseNumber: "",
-        accreditation: [],
-        emergencyServices: true,
-        coordinates: {
-            latitude: 0,
-            longitude: 0,
-        },
-        workingHours: {
-            monday: { open: "", close: "" },
-            tuesday: { open: "", close: "" },
-            wednesday: { open: "", close: "" },
-            thursday: { open: "", close: "" },
-            friday: { open: "", close: "" },
-            saturday: { open: "", close: "" },
-            sunday: { open: "", close: "" },
-        },
     });
 
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -164,14 +99,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                     ? [...prev.specialties, value] 
                     : prev.specialties.filter(item => item !== value)
                 }));
-            } else if (name === "services") {
-                setFormData(prev => ({
-                    ...prev,
-                    services: checked 
-                    ? [...prev.services, value] 
-                    : prev.services.filter(item => item !== value)
-                }));
-            }
+            } 
         } else if (name.includes(".")) {
             const [parent, child] = name.split(".");
 
@@ -241,6 +169,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
         }
     }
 
+    // Get hospital details by ID
     useEffect(() => {
         if (!selectedHospitalId) return;
 
@@ -297,22 +226,6 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                                     <input type="text" name="email" id="email" value={formData.email} onChange={handleInputChange} placeholder='Email' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                 </div>                            
                             </div>
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="website" className='text-black font-semibold'>Website</label>
-                                <input type="text" name="website" id="website" value={formData.website} onChange={handleInputChange} placeholder='Website' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
-                            </div>
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="establishedYear" className='text-black font-semibold'>Established Year</label>
-                                <input type="number" name="establishedYear" id="establishedYear" value={formData.establishedYear === 0 ? "" : formData.establishedYear} onChange={handleInputChange} placeholder='Established Year' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
-                            </div>
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="licenseNumber" className='text-black font-semibold'>License Number</label>
-                                <input type="text" name="licenseNumber" id="licenseNumber" value={formData.licenseNumber} onChange={handleInputChange} placeholder='License Number' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
-                            </div>
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="" className='text-black font-semibold'>Description</label>
-                                <textarea name="description" id="" value={formData.description} onChange={handleInputChange} placeholder='Description' className='border min-h-32 px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
-                            </div>
                         </div>
 
                         <div className='flex-1 flex flex-col max-w-[600px]'>
@@ -338,31 +251,6 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                                     <input type="number" name="capacity.emergencyBeds" id="" value={formData.capacity.emergencyBeds === 0 ? "" : formData.capacity.emergencyBeds} onChange={handleInputChange}  placeholder='Emergency Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                     <input type="number" name="capacity.icuBeds" id="" value={formData.capacity.icuBeds === 0 ? "" : formData.capacity.icuBeds} onChange={handleInputChange}  placeholder='ICU Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                 </div>                            
-                            </div>
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="" className='text-black font-semibold'>Services</label>
-                                <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
-                                    {servicesOptions.map((option, index) => (
-                                        <span key={index} className='flex items-center gap-1'>
-                                            <input type="checkbox" name="services" id="" value={option} checked={formData.services.includes(option)} onChange={handleInputChange}  />
-                                            <label htmlFor={option} className='text-black text-sm'>{option}</label>
-                                        </span>
-                                    ))}
-                                </div>                            
-                            </div>
-                            
-                            <div className='flex flex-col mt-4'>
-                                <label htmlFor="" className='text-black font-semibold'>Has emergency services?</label>
-                                <div className='flex gap-5 items-center justify-around'>
-                                    <span className='flex items-center gap-1.5'>
-                                        <input type="radio" name="emergencyServices" id="" value="true" checked={formData.emergencyServices === true} onChange={handleInputChange} />
-                                        <label htmlFor="emergencyServices" className='text-black text-sm'>Yes</label>
-                                    </span>
-                                    <span className='flex items-center gap-1.5'>
-                                        <input type="radio" name="emergencyServices" id="" value="false" checked={formData.emergencyServices === false} onChange={handleInputChange} />
-                                        <label htmlFor="emergencyServices" className='text-black text-sm'>No</label>
-                                    </span>
-                                </div>
                             </div>
 
                             {/* Update button */}

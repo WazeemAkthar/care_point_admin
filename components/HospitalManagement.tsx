@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { UpdateHopitalModal } from './UpdateHopitalModal';
 
 interface Hospital {
-  id: number;
+  id: string;
   name: string;
   address: {
     street: string;
@@ -38,7 +38,7 @@ export const HospitalManagement: React.FC = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
-  const [selectedHospitalId, setSelectedHospitalId] = useState<number | null>(null);
+  const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
 
   // Mock data
 //   const hospitals: Hospital[] = [
@@ -102,7 +102,7 @@ export const HospitalManagement: React.FC = () => {
             setSelectedHospitalId(null);
             toast.success("Hospital deleted successfully");
         } else {
-            console.error(data.message || "Filed to delete the hospital");
+            console.error(data.message || "Failed to delete the hospital");
         }
     } catch (error) {
         console.error("Error deleting hospital: ", error);
@@ -115,8 +115,11 @@ export const HospitalManagement: React.FC = () => {
     .then((res) => res.json())
     .then((data) => {
         if (data.success && Array.isArray(data.hospitals)) {
+            const activeHospitals = data.hospitals.filter(
+                (hospital: any) => hospital.isActive === true
+            );
             // console.log(data.hospitals)
-            setHospitals(data.hospitals || []);
+            setHospitals(activeHospitals || []);
         } else {
             console.log("Unexpected API response");
         }
@@ -267,13 +270,13 @@ export const HospitalManagement: React.FC = () => {
               <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                 <div className="text-sm">
                   <span className="text-gray-500">Beds: </span>
-                  <span className="font-medium text-gray-900">{hospital.beds}</span>
+                  <span className="font-medium text-gray-900">{hospital.capacity.totalBeds}</span>
                 </div>
-                <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                   hospital.isActive === true ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                 }`}>
                   {hospital.isActive ? 'Active' : 'Inactive'}
-                </span>
+                </span> */}
               </div>
             </div>
           </div>
