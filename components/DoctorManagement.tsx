@@ -136,14 +136,24 @@ export const DoctorManagement: React.FC = () => {
   }
 
   // Fetching doctor data
-  useEffect(() => {
+  const fetchDoctors = () => {
     fetch("http://localhost:5000/api/doctors")
     .then((res) => res.json())
     .then((data) => {
-        // console.log(data)
-        setDoctors(data)
+        if (data.success && Array.isArray(data.doctors)) {
+            const activeDoctors = data.doctors.filter(
+                (doctor: any) => doctor.status === "Active"
+            );
+            setDoctors(activeDoctors);
+        }
+        // console.log(data.doctors)
+        
     })
     .catch(err => console.error("Failed to fetch doctors", err));
+  }
+
+  useEffect(() => {
+    fetchDoctors();
   }, []);
 
   return (
@@ -151,12 +161,12 @@ export const DoctorManagement: React.FC = () => {
 
       {/* Add Doctor Modal */}
       {showAddModal && (
-        <AddDoctorModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+        <AddDoctorModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} onSuccess={fetchDoctors} />
       )}
 
       {/* Update Doctor Modal */}
       {showUpdateModal && (
-        <UpdateDoctorModal isModalOpen={showAddModal} onClose={() => setShowUpdateModal(false)} selectedDoctorId={selectedDoctorId} />
+        <UpdateDoctorModal isModalOpen={showAddModal} onClose={() => setShowUpdateModal(false)} selectedDoctorId={selectedDoctorId} onSuccess={fetchDoctors} />
       )}
 
       {/* Delete Confirm Modal */}

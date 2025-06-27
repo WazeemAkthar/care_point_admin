@@ -9,6 +9,7 @@ interface UpdateDoctorModalProps {
     isModalOpen: boolean;
     onClose: () => void;
     selectedDoctorId: string | null;
+    onSuccess: () => void;
 }
 
 interface Hospital {
@@ -28,7 +29,8 @@ interface FormData {
 export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     isModalOpen,
     onClose,
-    selectedDoctorId
+    selectedDoctorId,
+    onSuccess
 }) => {
 
     const [availableDays, setAvailableDays] = useState<string[]>([]);
@@ -120,6 +122,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                 // Success
                 toast.success("Doctor updated successfully!");
                 onClose();
+                onSuccess();
             } else {
                 // Eroor handling
                 const errorMsg = data.error || data.message || "Failed to submit";
@@ -160,11 +163,11 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         fetch(`http://localhost:5000/api/doctors/${selectedDoctorId}`)
         .then((res) => res.json())
         .then((data) => {
-            if (data && data.hospital?.id) {
+            if (data && data.doctor.hospital?.id) {
                 setFormData(
                     {
-                        ...data || [],
-                        hospital: data.hospital.id
+                        ...data.doctor || [],
+                        hospital: data.doctor.hospital.id
                     }
                 );
             } else {
