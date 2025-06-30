@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { MultiselectDropdown } from './common/MultiselectDropdown';
 
 interface AddHospitalModalProps {
     isModalOpen: boolean;
@@ -143,6 +144,14 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
 
     console.log(formData)
 
+    // handle selected specialties change
+    const handleSpecialtiesChange= (selected: string[]) => {
+        setFormData((prev) => ({
+            ...prev,
+            specialties: selected
+        }));
+    };
+
     // Adding the new hospital
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -191,7 +200,7 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
                 <h1 className='text-3xl font-semibold text-black'>Add Hospital Information</h1>
             
                 <form action="" onSubmit={handleSubmit} className='text-gray-300'>
-                    <div className='flex flex-col gap-4 md:flex-row md:gap-20 mt-8'>
+                    <div className='mt-8'>
                         <div className='flex-1 flex flex-col max-w-[550px]'>
                             <div className='flex flex-col'>
                                 <label htmlFor="name" className='text-black font-semibold'>Hospital Name</label>
@@ -221,17 +230,18 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
                             </div>
                         </div>
 
-                        <div className='flex-1 flex flex-col max-w-[600px]'>
+                        <div className='flex-1 flex flex-col max-w-[550px] mt-4'>
                             <div className='flex flex-col'>
                                 <label htmlFor="specialties" className='text-black font-semibold'>Specialties</label>
-                                <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
+                                {/* <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
                                     {specialtiesOptions.map((option, index) => (
                                         <span key={index} className='flex items-center gap-1'>
                                             <input type="checkbox" name="specialties" id="" value={option} checked={formData.specialties.includes(option)} onChange={handleInputChange} />
                                             <label htmlFor={option} className='text-black text-sm'>{option}</label>
                                         </span>
                                     ))};
-                                </div>                            
+                                </div>                             */}
+                                <MultiselectDropdown options={specialtiesOptions} selected={formData.specialties} onChange={handleSpecialtiesChange} />
                             </div>
                             
                             {/* Capacity */}
@@ -247,12 +257,14 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
                                 </div>                            
                             </div>  
 
-                            {/* Submit button */}
-                            <button type='submit' disabled={isLoading} className='bg-blue-600 mt-10 w-full h-12 text-lg rounded-md shadow-2xl cursor-pointer'>
-                                {isLoading ? "Submitting..." : "Submit"}
-                            </button>
+                            
                         </div>
-                    </div>                    
+                        
+                    </div> 
+                    {/* Submit button */}
+                    <button type='submit' disabled={isLoading} className='w-full bg-blue-600 mt-10 h-12 text-lg rounded-md shadow-2xl cursor-pointer'>
+                        {isLoading ? "Submitting..." : "Submit"}
+                    </button>                   
                 </form>
             </div>
         </div>

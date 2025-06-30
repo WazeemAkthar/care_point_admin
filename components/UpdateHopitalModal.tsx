@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import toast from "react-hot-toast";
+import { MultiselectDropdown } from "./common/MultiselectDropdown";
 
 interface UpdateHospitalModalProps {
     isModalOpen: boolean;
@@ -201,7 +202,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                 <h1 className='text-3xl font-semibold text-black'>Update Hospital Information</h1>
             
                 <form action="" className='text-gray-300'>
-                    <div className='flex flex-col md:flex-row gap-20 mt-8'>
+                    <div className='mt-8'>
                         <div className='flex-1 flex flex-col max-w-[550px]'>
                             <div className='flex flex-col'>
                                 <label htmlFor="name" className='text-black font-semibold'>Hospital Name</label>
@@ -231,23 +232,30 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                             </div>
                         </div>
 
-                        <div className='flex-1 flex flex-col max-w-[600px]'>
+                        <div className='flex-1 flex flex-col max-w-[550px] mt-4'>
                             <div className='flex flex-col'>
                                 <label htmlFor="specialties" className='text-black font-semibold'>Specialties</label>
-                                <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
+                                {/* <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
                                     {specialtiesOptions.map((option, index) => (
                                         <span key={index} className='flex items-center gap-1'>
                                             <input type="checkbox" name="specialties" id="" value={option} checked={formData.specialties.includes(option)} onChange={handleInputChange} />
                                             <label htmlFor={option} className='text-black text-sm'>{option}</label>
                                         </span>
                                     ))};
-                                </div>                            
+                                </div>                             */}
+                                <MultiselectDropdown
+                                    options={specialtiesOptions}
+                                    selected={formData.specialties}
+                                    onChange={(selectedSpecialties) => 
+                                        setFormData(prev => ({ ...prev, specialties: selectedSpecialties }))
+                                    }
+                                />
                             </div>
                             
                             <div className='flex flex-col gap-2 mt-4'>
                                 <label htmlFor="" className='text-black font-semibold -mb-2'>Capacity</label>
                                 <div className='flex flex-wrap gap-2 w-full justify-between'>
-                                    <input type="number" name="capacity.totalBeds" id="" value={formData.capacity.totalBeds === 0 ? "" : formData.capacity.totalBeds} onChange={handleInputChange} placeholder='Total Beds' className='relative border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
+                                    <input type="number" name="capacity.totalBeds" id="" value={formData.capacity.totalBeds === 0 ? "" : formData.capacity.totalBeds} onChange={handleInputChange} placeholder='Total Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                     <input type="number" name="capacity.availableBeds" id="" value={formData.capacity.availableBeds === 0 ? "" : formData.capacity.availableBeds} onChange={handleInputChange}  placeholder='Available Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                 </div>    
                                 <div className='flex flex-wrap gap-2 w-full justify-between'>
