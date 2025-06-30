@@ -255,7 +255,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                             <div className='flex flex-col gap-2 mt-4'>
                                 <label htmlFor="" className='text-black font-semibold -mb-2'>Capacity</label>
                                 <div className='flex flex-wrap gap-2 w-full justify-between'>
-                                    <input type="number" name="capacity.totalBeds" id="" value={formData.capacity.totalBeds === 0 ? "" : formData.capacity.totalBeds} onChange={handleInputChange} placeholder='Total Beds' className='relative border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
+                                    <input type="number" name="capacity.totalBeds" id="" value={formData.capacity.totalBeds === 0 ? "" : formData.capacity.totalBeds} onChange={handleInputChange} placeholder='Total Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                     <input type="number" name="capacity.availableBeds" id="" value={formData.capacity.availableBeds === 0 ? "" : formData.capacity.availableBeds} onChange={handleInputChange}  placeholder='Available Beds' className='border px-4 py-2 rounded-md text-gray-600 border-gray-400 hover:border-blue-600 outline-none active:border-blue-600' />
                                 </div>    
                                 <div className='flex flex-wrap gap-2 w-full justify-between'>
