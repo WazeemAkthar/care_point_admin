@@ -1,6 +1,6 @@
 // components/DashboardStats.tsx
 "use client";
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, Users, HardDrive, ClipboardList, Building2, UserCheck } from 'lucide-react';
 
 interface DashboardStatsProps {
@@ -14,7 +14,45 @@ interface DashboardStatsProps {
   };
 }
 
-export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
+interface DashboardStatsData {
+    totalFiles: number;
+    activeUsers: number;
+    storageUsed: number;
+    reports: number;
+    hospitals: number;
+    doctors: number;
+}
+
+export const DashboardStats: React.FC = () => {
+    const [stats, setStats] = useState<DashboardStatsData | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
+
+    // Fetch dashboard stats
+    const fetchDashboardStats = async () => {
+        try {
+            const res = await fetch("http://localhost:5000/api/dashboard");
+            const data = await res.json();
+
+            if (data.success && data.stats) {
+                setStats(data.stats);
+            } else {
+                console.error("Unexpected API response", data);
+            }
+        } catch (err) {
+            console.error("Failed to fetch dashboard stats", err);
+        } finally {
+            setLoading(false);
+        }
+};
+
+    useEffect(() => {
+        fetchDashboardStats();
+    });
+
+    if (loading || !stats) {
+        return <p className="text-gray-500 text-center mt-10">Loading dashboard stats...</p>;
+    }
+
   const statItems = [
     {
       title: 'Total Files',
@@ -59,6 +97,8 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
       icon: UserCheck,
     },
   ];
+
+  
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-4 sm:gap-6">
