@@ -110,7 +110,7 @@ export const HospitalManagement: React.FC = () => {
   }
 
   // Fetching hospital data
-  useEffect(() => {
+  const fetchHospitals = () => {
     fetch("http://localhost:5000/api/hospitals")
     .then((res) => res.json())
     .then((data) => {
@@ -125,18 +125,22 @@ export const HospitalManagement: React.FC = () => {
         }
     })
     .catch(err => console.error("Failed to fetch hospitals", err));
+  }
+
+  useEffect(() => {
+    fetchHospitals();
   }, []);
 
   return (
     <div className="space-y-4 sm:space-y-6">
         {/* Add hospitals modal */}
         {showAddModal && (
-            <AddHospitalModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} />
+            <AddHospitalModal isModalOpen={showAddModal} onClose={() => setShowAddModal(false)} onSuccess={fetchHospitals} />
         )}
 
         {/* Update hospital modal */}
         {showUpdateModal && (
-            <UpdateHopitalModal isModalOpen={showUpdateModal} onClose={() => setShowUpdateModal(false)} selectedHospitalId={selectedHospitalId} />
+            <UpdateHopitalModal isModalOpen={showUpdateModal} onClose={() => setShowUpdateModal(false)} selectedHospitalId={selectedHospitalId} onSuccess={fetchHospitals} />
         )}
 
         {/* Modal to confirm deleting a hospital */}

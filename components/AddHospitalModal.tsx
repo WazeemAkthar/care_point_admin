@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 interface AddHospitalModalProps {
     isModalOpen: boolean;
     onClose: () => void;
+    onSuccess: () => void;
 }
 
 interface FormData {
@@ -32,7 +33,8 @@ interface FormData {
 
 export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
     isModalOpen,
-    onClose
+    onClose,
+    onSuccess
 }) => {
 
     const specialtiesOptions = [
@@ -162,6 +164,7 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
                 // Success
                 toast.success("Hospital added successfully!");
                 onClose();
+                onSuccess();
             } else {
                 // Eroor handling
                 setError(result.message || "Failed to submit");

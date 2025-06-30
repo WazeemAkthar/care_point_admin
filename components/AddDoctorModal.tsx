@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 interface AddDoctorModalProps {
     isModalOpen: boolean;
     onClose: () => void;
+    onSuccess: () => void;
 }
 
 interface Hospital {
@@ -26,7 +27,8 @@ interface FormData {
 
 export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
     isModalOpen,
-    onClose
+    onClose,
+    onSuccess
 }) => {
 
     const [availableDays, setAvailableDays] = useState<string[]>([]);
@@ -118,6 +120,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
                 // Success
                 toast.success("Doctor added successfully!");
                 onClose();
+                onSuccess();
             } else {
                 // Eroor handling
                 const errorMsg = data.error || data.message || "Failed to submit";
