@@ -33,7 +33,6 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     onSuccess
 }) => {
 
-    const [availableDays, setAvailableDays] = useState<string[]>([]);
     const [hospitals, setHospitals] = useState<Hospital[]>([]);
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -96,7 +95,6 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         const { name, value } = e.target;
         setFormData(prev => ({
             ...prev,
-            availableDays: availableDays,
             [name]: value
         }));
     };

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail, FormInput, X } from 'lucide-react';
 import { AddHospitalModal } from './AddHospitalModal';
-import { ConfirmModal } from './ConfirmModal';
+import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
 import { UpdateHopitalModal } from './UpdateHopitalModal';
 

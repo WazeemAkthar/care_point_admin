@@ -9,6 +9,7 @@ import { Sidebar } from './Sidebar';
 import { DashboardStats } from './DashboardStats';
 import { HospitalManagement } from './HospitalManagement';
 import { DoctorManagement } from './DoctorManagement';
+import { UserManagement } from './UserManagement';
 
 interface AdminDashboardProps {
   user: User;
@@ -79,40 +80,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
         );
       case 'users':
         return (
-          <div className="space-y-4 sm:space-y-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">User Management</h2>
-            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">
-              <p className="text-gray-600 mb-4">User management interface would go here...</p>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    <tr>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">John Doe</div>
-                        <div className="text-sm text-gray-500">john@example.com</div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Administrator</td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <button className="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button>
-                        <button className="text-red-600 hover:text-red-900">Delete</button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+            <UserManagement />
         );
       case 'settings':
         return (

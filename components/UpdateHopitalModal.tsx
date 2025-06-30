@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import toast from "react-hot-toast";
+import { MultiselectDropdown } from "./common/MultiselectDropdown";
 
 interface UpdateHospitalModalProps {
     isModalOpen: boolean;
@@ -201,7 +202,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                 <h1 className='text-3xl font-semibold text-black'>Update Hospital Information</h1>
             
                 <form action="" className='text-gray-300'>
-                    <div className='flex flex-col md:flex-row gap-20 mt-8'>
+                    <div className='mt-8'>
                         <div className='flex-1 flex flex-col max-w-[550px]'>
                             <div className='flex flex-col'>
                                 <label htmlFor="name" className='text-black font-semibold'>Hospital Name</label>
@@ -231,17 +232,24 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
                             </div>
                         </div>
 
-                        <div className='flex-1 flex flex-col max-w-[600px]'>
+                        <div className='flex-1 flex flex-col max-w-[550px] mt-4'>
                             <div className='flex flex-col'>
                                 <label htmlFor="specialties" className='text-black font-semibold'>Specialties</label>
-                                <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
+                                {/* <div className='flex flex-wrap gap-4 justify-between py-1 px-3'>
                                     {specialtiesOptions.map((option, index) => (
                                         <span key={index} className='flex items-center gap-1'>
                                             <input type="checkbox" name="specialties" id="" value={option} checked={formData.specialties.includes(option)} onChange={handleInputChange} />
                                             <label htmlFor={option} className='text-black text-sm'>{option}</label>
                                         </span>
                                     ))};
-                                </div>                            
+                                </div>                             */}
+                                <MultiselectDropdown
+                                    options={specialtiesOptions}
+                                    selected={formData.specialties}
+                                    onChange={(selectedSpecialties) => 
+                                        setFormData(prev => ({ ...prev, specialties: selectedSpecialties }))
+                                    }
+                                />
                             </div>
                             
                             <div className='flex flex-col gap-2 mt-4'>
