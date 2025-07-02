@@ -23,7 +23,10 @@ interface FormData {
     hospital: string;
     email: string;
     phone: string;
-    availableDays: string[];
+    consultationFee: string;
+    availableSlots: {
+        [day: string]: { from: string; to: string}[];
+    };
 }
 
 export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
@@ -37,7 +40,16 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
-    const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const weekdaysMap: {[key: string]: string} = {
+        Mon: "Monday",
+        Tue: "Tuesday",
+        Wed: "Wednesday",
+        Thu: "Thursday",
+        Fri: "Friday",
+        Sat: "Saturday",
+        Sun: "Sunday",
+    };
+
     const specialtiesOptions = [
         "Cardiology",
         "Neurology",
@@ -75,19 +87,23 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         hospital: "",
         email: "",
         phone: "",
-        availableDays: []
+        consultationFee: "",
+        availableSlots: {},
     });
 
     const selectDay = (day: string) => {
-        setFormData(prev => {
-            const updatedDays = prev.availableDays.includes(day)
-                ? prev.availableDays.filter(d => d !== day)
-                : [...prev.availableDays, day];
+        const weekdayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-            return {
-                ...prev,
-                availableDays: updatedDays
-            };
+        setFormData(prev => {
+            const timeSlots = { ...prev.availableSlots };
+
+            if (day in timeSlots) {
+                delete timeSlots[day];
+            } else {
+                timeSlots[day] = [{ from: "", to: "" }];
+            }
+
+            return { ...prev, availableSlots: timeSlots };
         });
     };
 
@@ -99,7 +115,46 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         }));
     };
 
-    // Adding new doctor
+    const handleTimeSlotChange = (day: string, index: number, field: "from" | "to", value: string) => {
+        setFormData(prev => {
+            const updatedDaySlots = [...(prev.availableSlots[day] || [])];
+            updatedDaySlots[index] = { ...updatedDaySlots[index], [field]: value };
+
+            return {
+                ...prev,
+                availableSlots: {
+                    ...prev.availableSlots,
+                    [day]: updatedDaySlots,
+                },
+            };
+        });
+    };
+
+    const addTimeSlot = (day: string) => {
+        setFormData(prev => ({
+            ...prev,
+            availableSlots: {
+                ...prev.availableSlots,
+                [day]: [...(prev.availableSlots[day] || []), { from: "", to: "" }],
+            },
+        }));
+    };
+
+    const removeTimeSlot = (day: string, index: number) => {
+        setFormData(prev => {
+            const updated = [...(prev.availableSlots[day] || [])];
+            updated.splice(index, 1);
+            return {
+                ...prev,
+                availableSlots: {
+                    ...prev.availableSlots,
+                    [day]: updated,
+                },
+            };
+        });
+    };
+
+    // Update doctor
     const handleSumit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
@@ -214,7 +269,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                             <input type="text" name="phone" id="phone" onChange={handleInputChange} value={formData.phone ?? ""} placeholder='Phone' className='border px-4 py-2 rounded-md text-gray-600 border-gray-300 hover:border-blue-600 outline-none active:border-blue-600' />
                         </div>
                         <div className='flex flex-col'>
-                            <label htmlFor="name" className='text-black text-sm'>Hospital</label>
+                            <label htmlFor="hospital" className='text-black text-sm'>Hospital</label>
                             {/* <input type="text" name="hospital" id="hospital" onChange={handleInputChange} placeholder='Hospital' className='border px-4 py-2 rounded-md text-gray-600 border-gray-300 hover:border-blue-600 outline-none active:border-blue-600' /> */}
                             <Dropdown 
                                 options={hospitals.map((hospital) => ({
@@ -228,19 +283,66 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                             />
                         </div>
                         <div className='flex flex-col'>
-                            <label htmlFor="name" className='text-black text-sm'>Available Days</label>
-                            <div className="flex flex-wrap gap-2 mt-1 justify-start items-center">
-                                {weekdays.map(day => (
+                            <label htmlFor="consultationFee" className='text-black text-sm'>Consultation Fee</label>
+                            <input type="text" name="consultationFee" id="consultationFee" onChange={handleInputChange} value={formData.consultationFee ?? ""} placeholder='Consultation Fee' className='border px-4 py-2 rounded-md text-gray-600 border-gray-300 hover:border-blue-600 outline-none active:border-blue-600' />
+                        </div>
+                        <div className="flex flex-col">
+                            <label htmlFor="name" className='text-black text-sm'>Available Days & Time Slots</label>
+                            <div className="w-full flex flex-wrap gap-1 mt-1 p-1 justify-start items-center bg-gray-200 rounded-md">
+                                {Object.entries(weekdaysMap).map(([short, full]) => (
                                     <button 
-                                        key={day}
+                                        key={short}
                                         type="button"
-                                        onClick={() => selectDay(day)}
-                                        className={`px-4 py-1 rounded-full w-30 border transition ${formData.availableDays.includes(day) ? "bg-blue-400 text-white border-blue-400" : "bg-blue-50 text-blue-400 border-blue-400"}`}
+                                        onClick={() => selectDay(full)}
+                                        className={`w-12 rounded-md text-sm transition cursor-pointer ${
+                                            full in formData.availableSlots ? "bg-blue-400 text-white border-blue-400" : "text-gray-500"
+                                        }`}
                                     >
-                                        {day}
+                                        {short}
                                     </button>
                                 ))}
                             </div>
+
+                            {Object.entries(formData.availableSlots).map(([day, slots]) => (
+                                <div key={day} className="mt-4 border border-blue-300 rounded-md p-3 bg-white">
+                                    <h4 className="text-sm text-black font-medium mb-2">{day}</h4>
+                                    {slots.map((slot, index) => (
+                                        <div key={index} className="flex items-center gap-2 mb-2">
+                                            <input
+                                                type="time"
+                                                value={slot.from}
+                                                onChange={(e) => handleTimeSlotChange(day, index, "from", e.target.value)}
+                                                className="border px-2 py-1 rounded text-gray-600"
+                                                required
+                                            />
+                                            <span className="text-black">to</span>
+                                            <input
+                                                type="time"
+                                                value={slot.to}
+                                                onChange={(e) => handleTimeSlotChange(day, index, "to", e.target.value)}
+                                                className="border px-2 py-1 rounded text-gray-600"
+                                                required
+                                            />
+                                            {slots.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeTimeSlot(day, index)}
+                                                    className="text-red-500 text-xs"
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => addTimeSlot(day)}
+                                        className="text-blue-500 text-sm mt-1"
+                                    >
+                                        + Add Another Slot
+                                    </button>
+                                </div>
+                            ))}
                         </div>
                         <button className="w-full rounded-md shadow-2xl p-3 bg-blue-600 mt-8 text-white">
                             {isLoading ? "Submitting" : "Submit"}

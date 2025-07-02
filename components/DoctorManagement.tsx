@@ -25,7 +25,10 @@ interface Doctor {
   email: string;
   experience: number;
   status: 'Active' | 'Inactive' | 'On Leave';
-  availableDays: string[];
+  consultationFee: string;
+availableSlots: {
+    [day: string]: { from: string; to: string}[];
+};
   patients: number;
 }
 
@@ -36,58 +39,6 @@ export const DoctorManagement: React.FC = () => {
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
-
-  // Mock data
-//   const doctors: Doctor[] = [
-//     {
-//       id: 1,
-//       name: 'Dr. Samantha Perera',
-//       specialty: 'Cardiology',
-//       hospital: 'City General Hospital',
-//       phone: '+94 77 123 4567',
-//       email: 'samantha.perera@hospital.lk',
-//       experience: 15,
-//       status: 'Active',
-//       schedule: 'Mon-Fri 9:00-17:00',
-//       patients: 45,
-//     },
-//     {
-//       id: 2,
-//       name: 'Dr. Rajesh Silva',
-//       specialty: 'Neurology',
-//       hospital: 'Heart Care Center',
-//       phone: '+94 71 987 6543',
-//       email: 'rajesh.silva@heartcare.lk',
-//       experience: 12,
-//       status: 'Active',
-//       schedule: 'Mon-Wed 10:00-18:00',
-//       patients: 38,
-//     },
-//     {
-//       id: 3,
-//       name: 'Dr. Priya Fernando',
-//       specialty: 'Emergency Medicine',
-//       hospital: 'Emergency Medical Center',
-//       phone: '+94 76 555 0123',
-//       email: 'priya.fernando@emc.lk',
-//       experience: 8,
-//       status: 'On Leave',
-//       schedule: '24/7 Shifts',
-//       patients: 62,
-//     },
-//     {
-//       id: 4,
-//       name: 'Dr. Anil Wickramasinghe',
-//       specialty: 'Orthopedics',
-//       hospital: 'City General Hospital',
-//       phone: '+94 75 444 0987',
-//       email: 'anil.wickrama@hospital.lk',
-//       experience: 20,
-//       status: 'Active',
-//       schedule: 'Tue-Sat 8:00-16:00',
-//       patients: 52,
-//     },
-//   ];
 
   const [doctors, setDoctors] = useState<Doctor[]>([]);
 
@@ -275,7 +226,19 @@ export const DoctorManagement: React.FC = () => {
                 </div>
                 <div className="flex items-center">
                   <Clock className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{doctor.availableDays.join(", ")}</span>
+                  <div>
+                    {doctor.availableSlots &&
+                        Object.entries(doctor.availableSlots).map(([day, slots]) => (
+                            <div key={day}>
+                                <strong>{day}:</strong>{" "}
+                                {(slots as { from: string; to: string }[])
+                                    .map(slot => `${slot.from} - ${slot.to}`)
+                                    .join(", ")
+                                }
+                            </div>
+                        ))
+                    }
+                  </div>
                 </div>
               </div>
 
