@@ -25,7 +25,10 @@ interface Doctor {
   email: string;
   experience: number;
   status: 'Active' | 'Inactive' | 'On Leave';
-  availableDays: string[];
+  consultationFee: string;
+availableSlots: {
+    [day: string]: { from: string; to: string}[];
+};
   patients: number;
 }
 
@@ -275,7 +278,19 @@ export const DoctorManagement: React.FC = () => {
                 </div>
                 <div className="flex items-center">
                   <Clock className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="truncate">{doctor.availableDays.join(", ")}</span>
+                  <div>
+                    {doctor.availableSlots &&
+                        Object.entries(doctor.availableSlots).map(([day, slots]) => (
+                            <div key={day}>
+                                <strong>{day}:</strong>{" "}
+                                {(slots as { from: string; to: string }[])
+                                    .map(slot => `${slot.from} - ${slot.to}`)
+                                    .join(", ")
+                                }
+                            </div>
+                        ))
+                    }
+                  </div>
                 </div>
               </div>
 
