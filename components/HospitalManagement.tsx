@@ -40,40 +40,6 @@ export const HospitalManagement: React.FC = () => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
 
-  // Mock data
-//   const hospitals: Hospital[] = [
-//     {
-//       id: 1,
-//       name: 'City General Hospital',
-//       address: '123 Main St, Colombo',
-//       phone: '+94 11 123 4567',
-//       email: 'info@citygeneral.lk',
-//       type: 'General',
-//       status: 'Active',
-//       beds: 250,
-//     },
-//     {
-//       id: 2,
-//       name: 'Heart Care Center',
-//       address: '456 Health Ave, Kandy',
-//       phone: '+94 81 987 6543',
-//       email: 'contact@heartcare.lk',
-//       type: 'Specialty',
-//       status: 'Active',
-//       beds: 100,
-//     },
-//     {
-//       id: 3,
-//       name: 'Emergency Medical Center',
-//       address: '789 Emergency Rd, Galle',
-//       phone: '+94 91 555 0123',
-//       email: 'emergency@emc.lk',
-//       type: 'Emergency',
-//       status: 'Active',
-//       beds: 75,
-//     },
-//   ];
-
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
 
   const filteredHospitals = hospitals.filter(hospital =>
@@ -84,7 +50,7 @@ export const HospitalManagement: React.FC = () => {
     hospital.address.country.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  console.log(filteredHospitals)
+//   console.log(filteredHospitals)
 
   // Delete a hospital
   const handleDelete = async () => {

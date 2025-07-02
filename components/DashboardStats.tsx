@@ -3,17 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Users, HardDrive, ClipboardList, Building2, UserCheck } from 'lucide-react';
 
-interface DashboardStatsProps {
-  stats: {
-    totalFiles: number;
-    activeUsers: number;
-    storageUsed: number;
-    reports: number;
-    hospitals: number;
-    doctors: number;
-  };
-}
-
 interface DashboardStatsData {
     totalFiles: number;
     activeUsers: number;

@@ -115,8 +115,7 @@ export const UserManagement: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">
-                    
+                <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">                    
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">

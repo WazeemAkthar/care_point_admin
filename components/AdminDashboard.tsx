@@ -1,7 +1,7 @@
 // components/AdminDashboard.tsx
 "use client";
 import React, { JSX, useState } from 'react';
-import { Home, FileText, Users, Settings, Building2, UserCheck } from 'lucide-react';
+import { Home, FileText, Users, Settings, Building2, UserCheck, CalendarClock } from 'lucide-react';
 import { User } from '@/types/auth';
 import { MenuItem } from '@/types/dashboard';
 import { Header } from './Header';
@@ -10,6 +10,7 @@ import { DashboardStats } from './DashboardStats';
 import { HospitalManagement } from './HospitalManagement';
 import { DoctorManagement } from './DoctorManagement';
 import { UserManagement } from './UserManagement';
+import { AppointmentManagement } from './AppointmentManagement';
 
 interface AdminDashboardProps {
   user: User;
@@ -26,6 +27,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
     { id: 'doctors', label: 'Doctor Management', icon: UserCheck },
     { id: 'files', label: 'File Management', icon: FileText },
     { id: 'users', label: 'User Management', icon: Users },
+    { id: 'appointments', label: 'Appointment Management', icon: CalendarClock },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -82,6 +84,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
         return (
             <UserManagement />
         );
+      case 'appointments':
+        return (
+            <AppointmentManagement />
+        )
       case 'settings':
         return (
           <div className="space-y-4 sm:space-y-6">
@@ -128,7 +134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
         return (
           <div className="space-y-4 sm:space-y-6">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Dashboard Overview</h2>
-            <DashboardStats stats={dashboardStats} />
+            <DashboardStats />
             
             {/* Recent Activity */}
             <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">
