@@ -1,4 +1,4 @@
-import { CalendarClock, Plus, Search } from "lucide-react";
+import { CalendarClock, Phone, Plus, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { ViewAppointment } from "./ViewAppointment";
 
@@ -6,6 +6,8 @@ import { ViewAppointment } from "./ViewAppointment";
 interface Appointment {
     id: string;
     user: User | null;
+    patientName: string,
+    phone: string,
     doctor: Doctor;
     hospital: Hospital;
     appointmentDate: Date;
@@ -40,13 +42,16 @@ export const AppointmentManagement: React.FC = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [limit, setLimit] = useState(10);
+    const [selectedAppointment, setSelecedAppointment] = useState<string | null>(null);
 
     // Filter data
     const filteredAppointment = appointments.filter(appointment =>
         (appointment.doctor?.name.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
         (appointment.doctor?.specialization.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
         (appointment.hospital?.name.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-        (appointment.status.toLowerCase() || "").includes(searchTerm.toLowerCase())
+        (appointment.status.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (appointment.user?.username.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (appointment.user?.email.toLowerCase() || "").includes(searchTerm.toLowerCase())
     );
 
     // Fetching appointment data
@@ -72,7 +77,7 @@ export const AppointmentManagement: React.FC = () => {
         <div className="space-y-4 sm:space-y-6">
             {/* Show View Appointment Modal */}
             {showViewModal &&
-                <ViewAppointment isModalOpen={showViewModal} onClose={() => setShowViewModal(false)} />
+                <ViewAppointment isModalOpen={showViewModal} onClose={() => setShowViewModal(false)} selectedAppointment={selectedAppointment} />
             }
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -109,6 +114,7 @@ export const AppointmentManagement: React.FC = () => {
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                             <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booked By</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hospital</th>
@@ -122,6 +128,16 @@ export const AppointmentManagement: React.FC = () => {
                                 <tr key={appointment.id}>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="text-sm font-medium text-gray-900">{appointment.user?.username}</div>
+                                        <div className="text-sm font-medium text-gray-500">{appointment.user?.email}</div>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm font-medium text-gray-900">{appointment.patientName}</div>
+                                        {appointment.phone &&
+                                            <div className="flex items-center gap-1 text-sm font-medium text-gray-500">
+                                                <Phone width={12} height={12} />
+                                                {appointment.phone}
+                                            </div>
+                                        }
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="text-sm text-gray-900">{appointment.doctor?.name}</div>
@@ -139,8 +155,11 @@ export const AppointmentManagement: React.FC = () => {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <button 
-                                            onClick={() => setShowViewModal(true)}
-                                            className="text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"                                                
+                                            onClick={() => {
+                                                setShowViewModal(true);
+                                                setSelecedAppointment(appointment.id);
+                                            }}
+                                            className="bg-gray-100 text-gray-600 hover:bg-gray-200 text-sm cursor-pointer px-3 py-0.5 rounded-md shadow-md"                                                
                                         >
                                             View
                                         </button>
