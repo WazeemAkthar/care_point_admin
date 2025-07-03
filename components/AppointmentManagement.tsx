@@ -80,7 +80,7 @@ export const AppointmentManagement: React.FC = () => {
                 <ViewAppointment isModalOpen={showViewModal} onClose={() => setShowViewModal(false)} selectedAppointment={selectedAppointment} />
             }
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center">
                     <CalendarClock className="w-6 h-6 sm:w-7 sm:h-7 mr-2 text-blue-600" />
                     Appointment Management
@@ -91,7 +91,7 @@ export const AppointmentManagement: React.FC = () => {
                     <Plus className="w-4 h-4 mr-2" />
                     Add Appointment
                 </button>
-            </div>
+            </div> */}
 
             {/* Search and Filters */}
             <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">
@@ -178,7 +178,7 @@ export const AppointmentManagement: React.FC = () => {
             </div>
 
             {/* Pagination Control */}
-            <div className="text-gray-600 flex justify-between items-center mt-4">
+            <div className="text-gray-600 flex gap-10 justify-center items-center mt-4">
                 <button
                     className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}

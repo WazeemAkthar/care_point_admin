@@ -167,7 +167,7 @@ export const ViewAppointment: React.FC<ViewAppointmentProps> = ({
                         <div className="text-sm mt-4 flex flex-col gap-2">
                             <div className="text-black flex flex-wrap gap-5 justify-between">
                                 <span className="text-gray-400 font-semibold">Consultation Fee</span>
-                                <span>{appointment?.doctor.consultationFee}</span>
+                                <span>LKR {appointment?.doctor.consultationFee}</span>
                             </div>                         
                         </div>
                     </div>

@@ -7,6 +7,7 @@ import { ConfirmModal } from "./common/DeleteConfirmModal"
 
 interface User {
     _id: string,
+    id: string,
     username: string,
     email: string,
     phone: string
@@ -39,10 +40,11 @@ export const UserManagement: React.FC = () => {
 
         if (response.ok) {
             // Remove deleted user from the list
-            setUsers(prev => prev.filter(h => h._id !== selectedUserId));
             setShowDeleteConfirmModal(false);
             setSelectedUserId(null);
             toast.success("User deleted successfully");
+
+            fetchUsers();
         } else {
             console.error(data.message || "Failed to delete the user");
         }
@@ -142,7 +144,7 @@ export const UserManagement: React.FC = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                             <button 
                                                 onClick={() => {
-                                                    setSelectedUserId(user._id);
+                                                    setSelectedUserId(user.id);
                                                     setShowDeleteConfirmModal(true);
                                                 }}
                                                 className="text-red-600 hover:text-red-700 cursor-pointer"                                                
@@ -158,7 +160,7 @@ export const UserManagement: React.FC = () => {
                 </div>
 
                 {/* Pagination Control */}
-                <div className="text-gray-600 flex justify-between items-center mt-4">
+                <div className="text-gray-600 flex justify-center items-center gap-10 mt-4">
                     <button
                         className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
                         onClick={() => setPage(p => Math.max(p - 1, 1))}
