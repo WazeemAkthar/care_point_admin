@@ -6,6 +6,18 @@ import { AddDoctorModal } from './AddDoctorModal';
 import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
 import { UpdateDoctorModal } from './UpdateDoctorModal';
+import { useAuth } from '@/hooks/useAuth';
+
+interface DoctorManagementProps {
+    user: User
+}
+
+interface User {
+    _id: string,
+    id: string,
+    role: string,
+    linkedEntityId?: string
+}
 
 interface Doctor {
   id: string;
@@ -26,19 +38,20 @@ interface Doctor {
   experience: number;
   status: 'Active' | 'Inactive' | 'On Leave';
   consultationFee: string;
-availableSlots: {
+  availableSlots: {
     [day: string]: { from: string; to: string}[];
-};
+  };
   patients: number;
 }
 
-export const DoctorManagement: React.FC = () => {
+export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
   const [searchTerm, setSearchTerm] = useState('');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const [doctors, setDoctors] = useState<Doctor[]>([]);
 
@@ -92,15 +105,22 @@ export const DoctorManagement: React.FC = () => {
     .then((res) => res.json())
     .then((data) => {
         if (data.success && Array.isArray(data.doctors)) {
-            const activeDoctors = data.doctors.filter(
+            let activeDoctors = data.doctors.filter(
                 (doctor: any) => doctor.status === "Active"
             );
+
+            if (user?.role === "hospital") {
+                activeDoctors = activeDoctors.filter(
+                    (doc: any) => doc.hospital.id === user?.linkedEntityId
+                );
+            }
             setDoctors(activeDoctors);
         }
         // console.log(data.doctors)
         
     })
-    .catch(err => console.error("Failed to fetch doctors", err));
+    .catch(err => console.error("Failed to fetch doctors", err))
+    .finally(() => setIsLoading(false));
   }
 
   useEffect(() => {

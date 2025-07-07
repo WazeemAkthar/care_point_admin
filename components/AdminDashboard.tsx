@@ -1,6 +1,6 @@
 // components/AdminDashboard.tsx
 "use client";
-import React, { JSX, useState } from 'react';
+import React, { JSX, useEffect, useState } from 'react';
 import { Home, FileText, Users, Settings, Building2, UserCheck, CalendarClock } from 'lucide-react';
 import { User } from '@/types/auth';
 import { MenuItem } from '@/types/dashboard';
@@ -21,14 +21,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
 
-  const menuItems: MenuItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: Home },
-    { id: 'hospitals', label: 'Hospital Management', icon: Building2 },
-    { id: 'doctors', label: 'Doctor Management', icon: UserCheck },
-    { id: 'files', label: 'File Management', icon: FileText },
-    { id: 'users', label: 'User Management', icon: Users },
-    { id: 'appointments', label: 'Appointment Management', icon: CalendarClock },
-    { id: 'settings', label: 'Settings', icon: Settings },
+  const allMenuItems: MenuItem[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: Home, roles: ["admin", "doctor", "hospital"] },
+    { id: 'hospitals', label: 'Hospital Management', icon: Building2, roles: ["admin"] },
+    { id: 'doctors', label: 'Doctor Management', icon: UserCheck, roles: ["admin", "hospital"] },
+    { id: 'files', label: 'File Management', icon: FileText, roles: ["admin"] },
+    { id: 'users', label: 'User Management', icon: Users, roles: ["admin", "hospital", "doctor"] },
+    { id: 'appointments', label: 'Appointment Management', icon: CalendarClock, roles: ["admin", "hospital", "doctor"] },
+    { id: 'settings', label: 'Settings', icon: Settings, roles: ["admin"] },
   ];
 
   const dashboardStats = {
@@ -48,12 +48,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
     setSidebarOpen(false);
   };
 
+  // Filter menu items based on the user role
+  const menuItems = allMenuItems.filter(item => item.roles.includes(user.role));
+
+  // If activeTab is no longer accessible, reset to first available tab
+  useEffect(() => {
+    if (!menuItems.find(item => item.id === activeTab)) {
+        setActiveTab(menuItems[0]?.id || 'dashboard');
+    }
+  }, [user.role, menuItems, activeTab]);
+
   const renderContent = (): JSX.Element => {
+    // Find the current active menu item object
+    const currentMenuItem = menuItems.find(item => item.id === activeTab);
+
+    if (!currentMenuItem) {
+        // activeTab is invalid or user has no access to it — fallback to dashboard or message
+        return (
+        <div className="p-4 text-red-600 font-semibold">
+            You do not have permission to view this section or it does not exist.
+        </div>
+        );
+    }
+
     switch (activeTab) {
       case 'hospitals':
         return <HospitalManagement />;
       case 'doctors':
-        return <DoctorManagement />;
+        return <DoctorManagement user={ user } />;
       case 'files':
         return (
           <div className="space-y-4 sm:space-y-6">
@@ -82,11 +104,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
         );
       case 'users':
         return (
-            <UserManagement />
+            <UserManagement user={user} />
         );
       case 'appointments':
         return (
-            <AppointmentManagement />
+            <AppointmentManagement user={ user } />
         )
       case 'settings':
         return (

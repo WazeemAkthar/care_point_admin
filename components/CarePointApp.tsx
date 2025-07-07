@@ -4,13 +4,18 @@ import { useAuth } from '@/hooks/useAuth';
 import { LoginPage } from '@/components/LoginPage';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import { Toaster } from 'react-hot-toast';
+import { ResetPassword } from './ResetPassword';
 
 export const CarePointApp: React.FC = () => {
   const { isAuthenticated, user, login, logout } = useAuth();
 
   if (!isAuthenticated) {
-    return <LoginPage onLogin={login} />;
+    return <LoginPage login={login} />;
   }
+
+//   if (user && !user.isPasswordChanged) {
+//     return <ResetPassword email={user.email} />
+//   }
 
   if (!user) {
     return (

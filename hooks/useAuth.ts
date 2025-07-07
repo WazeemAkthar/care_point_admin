@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { User, AuthData, LoginResult, AuthContextType } from '@/types/auth';
+import { User, AuthData, LoginResult, AuthContextType, ResetPasswordResult } from '@/types/auth';
 
 export const useAuth = (): AuthContextType => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -23,26 +23,87 @@ export const useAuth = (): AuthContextType => {
     }
   }, []);
 
-  const login = (username: string, password: string): LoginResult => {
+  const login = async (email: string, password: string): Promise<LoginResult> => {
     // Hardcoded credentials
-    if (username === 'admin' && password === 'carepoint123') {
-      const userData: User = { username: 'admin', role: 'Administrator' };
-      setIsAuthenticated(true);
-      setUser(userData);
+    // if (username === 'admin' && password === 'carepoint123') {
+    //   const userData: User = { username: 'admin', role: 'Administrator' };
+    //   setIsAuthenticated(true);
+    //   setUser(userData);
       
-      if (typeof window !== 'undefined') {
-        const authData: AuthData = {
-          user: userData, 
-          token: 'mock-jwt-token',
-          timestamp: Date.now()
-        };
-        localStorage.setItem('carepoint_auth', JSON.stringify(authData));
-      }
+    //   if (typeof window !== 'undefined') {
+    //     const authData: AuthData = {
+    //       user: userData, 
+    //       token: 'mock-jwt-token',
+    //       timestamp: Date.now()
+    //     };
+    //     localStorage.setItem('carepoint_auth', JSON.stringify(authData));
+    //   }
       
-      return { success: true };
+    //   return { success: true };
+    // }
+    // return { success: false, error: 'Invalid credentials' };
+
+    try {
+        const res = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({ email, password }),
+        });
+
+        const data = await res.json();
+        console.log("Login api response: ", data);
+
+        if (data.requirePasswordChange) {
+            return { success: false, requirePasswordChange: true, error: data.message };
+        }
+
+        if (data.success && data.token && data.user) {
+            setIsAuthenticated(true);
+            setUser(data.user);
+
+            if (typeof window !== "undefined") {
+                const authData: AuthData = {
+                    user: data.user,
+                    token: data.token,
+                    timestamp: Date.now(),
+                };
+                localStorage.setItem("carepoint_auth", JSON.stringify(authData));
+            }
+
+            return { 
+                success: true,
+                requirePasswordChange: false,
+                user: data.user
+            };
+        } else {
+            return { success: false, error: data.message || "Login failed" };
+        }
+    } catch (error) {
+        console.error("Login error: ", error);
+        return { success: false, error: "Network error" };
     }
-    return { success: false, error: 'Invalid credentials' };
   };
+
+  const resetPassword = async (email: string, newPassword: string): Promise<ResetPasswordResult> => {
+    try {
+        const res = await fetch("http://localhost:5000/api/auth/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, newPassword }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            return { success: true };
+        } else {
+            return { success: false, error: data.message || "Password reset failed" };
+        }
+    } catch (error) {
+        console.error("Password reset error: ", error);
+        return { success: false, error: "Network error" };
+    }
+  }
 
   const logout = (): void => {
     setIsAuthenticated(false);
@@ -52,5 +113,5 @@ export const useAuth = (): AuthContextType => {
     }
   };
 
-  return { isAuthenticated, user, login, logout };
+  return { isAuthenticated, user, login, logout, resetPassword };
 };

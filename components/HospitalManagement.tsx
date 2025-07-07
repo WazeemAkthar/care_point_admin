@@ -39,6 +39,7 @@ export const HospitalManagement: React.FC = () => {
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
 
@@ -90,7 +91,8 @@ export const HospitalManagement: React.FC = () => {
             console.log("Unexpected API response");
         }
     })
-    .catch(err => console.error("Failed to fetch hospitals", err));
+    .catch(err => console.error("Failed to fetch hospitals", err))
+    .finally(() => setIsLoading(false));
   }
 
   useEffect(() => {
@@ -260,7 +262,6 @@ export const HospitalManagement: React.FC = () => {
           <p className="text-gray-500">No hospitals found matching your search.</p>
         </div>
       )}
-
       
     </div>
   );

@@ -2,6 +2,9 @@ import { CalendarClock, Phone, Plus, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { ViewAppointment } from "./ViewAppointment";
 
+interface AppointmentManagementProps {
+    user: User
+}
 
 interface Appointment {
     id: string;
@@ -27,6 +30,8 @@ interface User {
     username: string;
     email: string;
     phone: string;
+    role: string;
+    linkedEntityId?: string
 }
 
 interface Hospital {
@@ -34,7 +39,7 @@ interface Hospital {
     name: string;
 }
 
-export const AppointmentManagement: React.FC = () => {
+export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ user }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [showViewModal, setShowViewModal] = useState(false);
@@ -51,22 +56,36 @@ export const AppointmentManagement: React.FC = () => {
         (appointment.hospital?.name.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
         (appointment.status.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
         (appointment.user?.username.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-        (appointment.user?.email.toLowerCase() || "").includes(searchTerm.toLowerCase())
+        (appointment.user?.email.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (appointment.patientName?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     );
 
     // Fetching appointment data
     const fetchAppointments = (page = 1, pageSize = 10) => {
-        fetch(`http://localhost:5000/api/appointments?page=${page}&limit=${pageSize}`)
-        .then((res) => res.json())
-        .then((data) => {
-            if (data.success && Array.isArray(data.data)) {
-                const appointments = data.data;
-                // console.log(appointments)
-                setAppointments(appointments);
-                setTotalPages(data.totalPages);
-            }           
-        })
-        .catch(err => console.error("Failed to fetch appointments", err));
+        let url = `http://localhost:5000/api/appointments?page=${page}&limit=${pageSize}`;
+
+        if (user.role === "doctor" || user.role === "hospital") {
+            url += `&type=${user.role}&linkedEntityId=${user.linkedEntityId}`;
+        }
+
+        fetch(url)
+            .then((res) => res.json())
+            .then((data) => {
+                console.log("API response: ", data);
+                if (data.success && Array.isArray(data.data)) {
+                    setAppointments(data.data);
+
+                    if (data.total) {
+                        setTotalPages(Math.ceil(data.total / limit));
+                    } else if (data.totalPages) {
+                        setTotalPages(data.totalPages);
+                    } else {
+                        setTotalPages(1);
+                    }
+                    
+                }           
+            })
+            .catch(err => console.error("Failed to fetch appointments", err));
     }
 
     useEffect(() => {
@@ -110,91 +129,104 @@ export const AppointmentManagement: React.FC = () => {
             </div>
 
             <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">                    
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booked By</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hospital</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date &Time</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                            {filteredAppointment.map((appointment) => (
-                                <tr key={appointment.id}>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">{appointment.user?.username}</div>
-                                        <div className="text-sm font-medium text-gray-500">{appointment.user?.email}</div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">{appointment.patientName}</div>
-                                        {appointment.phone &&
-                                            <div className="flex items-center gap-1 text-sm font-medium text-gray-500">
-                                                <Phone width={12} height={12} />
-                                                {appointment.phone}
-                                            </div>
-                                        }
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-900">{appointment.doctor?.name}</div>
-                                        <div className="text-sm text-gray-500">{appointment.doctor?.specialization}</div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{appointment.hospital?.name}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        <div className="text-sm font-medium text-gray-900">{new Date(appointment.appointmentDate).toLocaleDateString()}</div>
-                                        <div className="text-sm text-gray-500">{appointment.timeSlot}</div>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        <span className={`p-1 px-3 rounded-full ${appointment.status==="booked" ? 'bg-blue-100 text-blue-500' : (appointment.status==="completed") ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500'}`}>{appointment.status}</span>
-                                        {/* <span className="bg-green-100 p-1 px-3 text-green-500 rounded-full">completed</span>
-                                        <span className="bg-red-100 p-1 px-3 text-red-500 rounded-full">cancelled</span> */}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <button 
-                                            onClick={() => {
-                                                setShowViewModal(true);
-                                                setSelecedAppointment(appointment.id);
-                                            }}
-                                            className="bg-gray-100 text-gray-600 hover:bg-gray-200 text-sm cursor-pointer px-3 py-0.5 rounded-md shadow-md"                                                
-                                        >
-                                            View
-                                        </button>
-                                        {/* <span className="px-2 text-gray-500">|</span>
-                                        <button 
-                                            className="text-red-600 hover:text-red-700 hover:underline cursor-pointer"                                                
-                                        >
-                                            Delete
-                                        </button> */}
-                                    </td>
+                {filteredAppointment.length > 0 ? (   
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booked By</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                                    {user.role === "hoapital" &&
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hospital</th>
+                                    }
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date &Time</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {filteredAppointment.map((appointment) => (
+                                    <tr key={appointment.id}>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="text-sm font-medium text-gray-900">{appointment.user?.username}</div>
+                                            <div className="text-sm font-medium text-gray-500">{appointment.user?.email}</div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="text-sm font-medium text-gray-900">{appointment.patientName}</div>
+                                            {appointment.phone &&
+                                                <div className="flex items-center gap-1 text-sm font-medium text-gray-500">
+                                                    <Phone width={12} height={12} />
+                                                    {appointment.phone}
+                                                </div>
+                                            }
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="text-sm text-gray-900">{appointment.doctor?.name}</div>
+                                            <div className="text-sm text-gray-500">{appointment.doctor?.specialization}</div>
+                                        </td>
+                                        {user.role === "hoapital" &&
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{appointment.hospital?.name}</td>
+                                        }
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <div className="text-sm font-medium text-gray-900">{new Date(appointment.appointmentDate).toLocaleDateString()}</div>
+                                            <div className="text-sm text-gray-500">{appointment.timeSlot}</div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <span className={`p-1 px-3 rounded-full ${appointment.status==="booked" ? 'bg-blue-100 text-blue-500' : (appointment.status==="completed") ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500'}`}>{appointment.status}</span>
+                                            {/* <span className="bg-green-100 p-1 px-3 text-green-500 rounded-full">completed</span>
+                                            <span className="bg-red-100 p-1 px-3 text-red-500 rounded-full">cancelled</span> */}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button 
+                                                onClick={() => {
+                                                    setShowViewModal(true);
+                                                    setSelecedAppointment(appointment.id);
+                                                }}
+                                                className="bg-gray-100 text-gray-600 hover:bg-gray-200 text-sm cursor-pointer px-3 py-0.5 rounded-md shadow-md"                                                
+                                            >
+                                                View
+                                            </button>
+                                            {/* <span className="px-2 text-gray-500">|</span>
+                                            <button 
+                                                className="text-red-600 hover:text-red-700 hover:underline cursor-pointer"                                                
+                                            >
+                                                Delete
+                                            </button> */}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <div className="text-center py-12 bg-white">
+                        <CalendarClock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <p className="text-gray-500">No appointments found</p>
+                    </div>
+                )}
             </div>
 
             {/* Pagination Control */}
-            <div className="text-gray-600 flex gap-10 justify-center items-center mt-4">
-                <button
-                    className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    disabled={currentPage <= 1}
-                >
-                    Prevoius
-                </button>
-                <span className="text-sm">Page {currentPage} of {totalPages}</span>
-                <button
-                    className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
-                    onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
-                    disabled={currentPage >= totalPages}
-                >
-                    Next
-                </button>
-            </div>
+            {filteredAppointment.length > 0 &&
+                <div className="text-gray-600 flex gap-10 justify-center items-center mt-4">
+                    <button
+                        className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
+                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                        disabled={currentPage <= 1}
+                    >
+                        Prevoius
+                    </button>
+                    <span className="text-sm">Page {currentPage} of {totalPages}</span>
+                    <button
+                        className="px-3 py-1 text-sm rounded bg-gray-200 hover:bg-gray-300"
+                        onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
+                        disabled={currentPage >= totalPages}
+                    >
+                        Next
+                    </button>
+                </div>
+            }
         </div>
     );
 };
