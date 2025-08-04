@@ -1,6 +1,6 @@
 // components/AddDoctorModal.tsx
 "use client"
-import { Minus, X } from "lucide-react";
+import { X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import { Dropdown } from "./common/Dropdown";
 import toast from "react-hot-toast";
@@ -14,7 +14,8 @@ interface AddDoctorModalProps {
 
 interface Hospital {
     id: string,
-    name: string
+    name: string,
+    isActive: boolean
 }
 
 interface FormData {
@@ -37,14 +38,11 @@ const convertTo12HourFormat = (time24: string): string => {
 };
 
 export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
-    isModalOpen,
     onClose,
     onSuccess
 }) => {
 
-    const [availableDays, setAvailableDays] = useState<string[]>([]);
     const [hospitals, setHospitals] = useState<Hospital[]>([]);
-    const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     const weekdaysMap: {[key: string]: string} = {
@@ -99,8 +97,6 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
     });
 
     const selectDay = (day: string) => {
-        const weekdayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
         setFormData(prev => {
             const timeSlots = { ...prev.availableSlots };
 
@@ -118,7 +114,6 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
         const { name, value } = e.target;
         setFormData(prev => ({
             ...prev,
-            availableDays: availableDays,
             [name]: value
         }));
     };
@@ -166,7 +161,6 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
     const handleSumit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
-        setError("");
 
         // Convert availableSlots to 12-hour format strings
         const formattedSlots: Record<string, string[]> = {};
@@ -199,14 +193,12 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
                 onClose();
                 onSuccess();
             } else {
-                // Eroor handling
+                // Error handling
                 const errorMsg = data.error || data.message || "Failed to submit";
-                setError(errorMsg);
                 toast.error(errorMsg)
             }
         } catch (error) {
             console.log("Error submitting form: ", error);
-            setError("An error occured. Please try again");
             toast.error("An error occurred. Please try again");
         } finally {
             setIsLoading(false);
@@ -220,7 +212,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
         .then((data) => {
             if (data.success && Array.isArray(data.hospitals)) {
                 const activeHospitals = data.hospitals.filter(
-                    (hospital: any) => hospital.isActive === true
+                    (hospital: Hospital) => hospital.isActive === true
                 );
                 // console.log(data.hospitals)
                 setHospitals(activeHospitals || []);
@@ -244,7 +236,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
                     <X />
                 </button>
 
-                <h1 className='text-3xl font-semibold text-black text-center'>Add Doctor's Information</h1>
+                <h1 className='text-3xl font-semibold text-black text-center'>Add Doctor&apos;s Information</h1>
 
                 <form action="" onSubmit={handleSumit} className='text-gray-300 mt-5 max-w-[400px] w-full'>
                     <div className="flex flex-col gap-3">

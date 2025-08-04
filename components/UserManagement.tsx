@@ -1,10 +1,9 @@
 "use client"
 
 import { Search, Users } from "lucide-react"
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useCallback } from "react"
 import toast from "react-hot-toast"
 import { ConfirmModal } from "./common/DeleteConfirmModal"
-import { useAuth } from "@/hooks/useAuth"
 import { API_BASE_URL } from "@/utils/config"
 
 interface UserManagementProps {
@@ -19,7 +18,8 @@ interface User {
     phone: string,
     role: string,
     linkedEntityId?: string,
-    linkedEntityType?: string
+    linkedEntityType?: string,
+    isActive?: boolean
 }
 
 export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
@@ -33,10 +33,10 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
     const [isLoading, setIsLoading] = useState(false);
 
     // Filter data
-    const filteredUsers = users.filter(user =>
-        (user.username?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-        (user.email?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-        (user.phone || "").includes(searchTerm)
+    const filteredUsers = users.filter(userItem =>
+        (userItem.username?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (userItem.email?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (userItem.phone || "").includes(searchTerm)
     );
 
     // Delete user
@@ -64,7 +64,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
   }
 
     // Fetching users data
-    const fetchUsers = () => {
+    const fetchUsers = useCallback(() => {
         setIsLoading(true);
 
         const query = new URLSearchParams({
@@ -84,17 +84,17 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
             .then((data) => {
                 if (data.success && Array.isArray(data.users)) {  
                     let activeUsers = data.users.filter(
-                        (user: any) => user.isActive
+                        (userItem: User) => userItem.isActive
                     ); 
 
                     if (user?.role === "doctor") {
                         activeUsers = activeUsers.filter(
-                            (u: any) => u.role === "user"
+                            (u: User) => u.role === "user"
                         );
                     } 
                     // else if (user?.role === "hospital") {
                     //     activeUsers = activeUsers.filter(
-                    //         (u: any) => u.role === "doctor" || u.role === "user"
+                    //         (u: User) => u.role === "doctor" || u.role === "user"
                     //     );
                     // }
 
@@ -107,11 +107,11 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
             })
             .catch(err => console.error("Failed to fetch users", err))
             .finally(() => setIsLoading(false));
-    }
+    }, [page, searchTerm, user.role, user.linkedEntityId, limit]);
 
     useEffect(() => {
         fetchUsers();
-    }, [page, searchTerm]);
+    }, [fetchUsers]);
     
     return (
         <div>
@@ -160,22 +160,22 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">
-                                    {filteredUsers.map((user) => (
-                                        <tr key={user.email}>
+                                    {filteredUsers.map((userItem) => (
+                                        <tr key={userItem.email}>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="text-sm font-medium text-gray-900">{user.username}</div>
-                                                <div className="text-sm text-gray-500">{user.role}</div>
+                                                <div className="text-sm font-medium text-gray-900">{userItem.username}</div>
+                                                <div className="text-sm text-gray-500">{userItem.role}</div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="text-sm text-gray-500">{user.email}</div>
+                                                <div className="text-sm text-gray-500">{userItem.email}</div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {user.phone || "-"}
+                                                {userItem.phone || "-"}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                                 <button 
                                                     onClick={() => {
-                                                        setSelectedUserId(user.id);
+                                                        setSelectedUserId(userItem.id);
                                                         setShowDeleteConfirmModal(true);
                                                     }}
                                                     className="text-red-600 hover:text-red-700 cursor-pointer"                                                
@@ -208,7 +208,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
                             onClick={() => setPage(p => Math.max(p - 1, 1))}
                             disabled={page === 1}
                         >
-                            Prevoius
+                            Previous
                         </button>
                         <span className="text-sm">Page {page} of {totalPages}</span>
                         <button

@@ -1,7 +1,7 @@
 // components/HospitalManagement.tsx
 "use client";
-import React, { useEffect, useState } from 'react';
-import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail, FormInput, X } from 'lucide-react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { Building2, Plus, Search, Edit, Trash2, MapPin, Phone, Mail } from 'lucide-react';
 import { AddHospitalModal } from './AddHospitalModal';
 import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
@@ -24,18 +24,22 @@ interface Hospital {
   status: 'Active' | 'Inactive';
   beds: number;
   specialties: string[];
-  isActive: Boolean;
+  isActive: boolean;
   capacity: {
     totalBeds: number;
     availableBeds: number;
     emergencyBeds: number;
     icuBeds: number;
   };
-};
+}
+
+interface HospitalApiResponse {
+  success: boolean;
+  hospitals: Hospital[];
+}
 
 export const HospitalManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -51,8 +55,6 @@ export const HospitalManagement: React.FC = () => {
     hospital.address.state.toLowerCase().includes(searchTerm.toLowerCase()) ||
     hospital.address.country.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-//   console.log(filteredHospitals)
 
   // Delete a hospital
   const handleDelete = async () => {
@@ -71,22 +73,24 @@ export const HospitalManagement: React.FC = () => {
             toast.success("Hospital deleted successfully");
         } else {
             console.error(data.message || "Failed to delete the hospital");
+            toast.error(data.message || "Failed to delete the hospital");
         }
     } catch (error) {
         console.error("Error deleting hospital: ", error);
+        toast.error(`Error deleting hospital: ${error}`);
     }
   }
 
   // Fetching hospital data
-  const fetchHospitals = () => {
+  const fetchHospitals = useCallback(() => {
     setIsLoading(true);
 
     fetch(`${API_BASE_URL}/hospitals`)
     .then((res) => res.json())
-    .then((data) => {
+    .then((data: HospitalApiResponse) => {
         if (data.success && Array.isArray(data.hospitals)) {
             const activeHospitals = data.hospitals.filter(
-                (hospital: any) => hospital.isActive === true
+                (hospital: Hospital) => hospital.isActive === true
             );
             // console.log(data.hospitals)
             setHospitals(activeHospitals || []);
@@ -96,11 +100,11 @@ export const HospitalManagement: React.FC = () => {
     })
     .catch(err => console.error("Failed to fetch hospitals", err))
     .finally(() => setIsLoading(false));
-  }
+  }, []);
 
   useEffect(() => {
     fetchHospitals();
-  }, []);
+  }, [fetchHospitals]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -172,13 +176,6 @@ export const HospitalManagement: React.FC = () => {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">{hospital.name}</h3>
-                  {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                    hospital.type === 'General' ? 'bg-blue-100 text-blue-800' :
-                    hospital.type === 'Specialty' ? 'bg-purple-100 text-purple-800' :
-                    'bg-red-100 text-red-800'
-                  }`}>
-                    {hospital.type}
-                  </span>  */}
 
                   {/* Specialties */}
                   <div className='flex flex-wrap gap-3'>
@@ -247,11 +244,6 @@ export const HospitalManagement: React.FC = () => {
                   <span className="text-gray-500">Beds: </span>
                   <span className="font-medium text-gray-900">{hospital.capacity.totalBeds}</span>
                 </div>
-                {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                  hospital.isActive === true ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                }`}>
-                  {hospital.isActive ? 'Active' : 'Inactive'}
-                </span> */}
               </div>
             </div>
           </div>

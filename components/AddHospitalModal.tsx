@@ -1,6 +1,6 @@
 // components/AddHospitalModal.tsx
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MultiselectDropdown } from './common/MultiselectDropdown';
@@ -34,7 +34,6 @@ interface FormData {
 }
 
 export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
-    isModalOpen,
     onClose,
     onSuccess
 }) => {

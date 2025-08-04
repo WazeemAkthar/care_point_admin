@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, User, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import { ResetPassword } from './ResetPassword';
 import { LoginResult } from '@/types/auth';
@@ -40,16 +39,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ login }) => {
     setIsLoading(true);
     setError('');
 
-    // // Simulate API call delay
-    // await new Promise(resolve => setTimeout(resolve, 1000));
-
-    // const result = onLogin(formData.email, formData.password);
-    // if (!result.success) {
-    //   setError(result.error || 'Login failed');
-    // }
-
-    // setIsLoading(false);
-
     try {
         const result = await login(formData.email, formData.password);
 
@@ -68,6 +57,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ login }) => {
             
         toast.success("Login successful");
         router.push("/");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
         setError("Something went wrong");
         toast.error("Something went wrong");
@@ -102,15 +92,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ login }) => {
                     <p className="text-gray-700">Please sign in to your account</p>
                 </div>
 
-                {/* <div className="bg-green-50 border-2 border-green-200 rounded-lg p-3 mb-6">
-                    <h3 className="text-sm font-medium text-green-800 mb-1">Demo Credentials:</h3>
-                    <p className="text-xs text-green-700">Username: <code className="bg-green-100 px-1 rounded border border-green-300">admin</code></p>
-                    <p className="text-xs text-green-700">Password: <code className="bg-green-100 px-1 rounded border border-green-300">carepoint123</code></p>
-                </div> */}
-
                 <div className="space-y-6">
                     <div>
-                    <label htmlFor="username" className="block text-sm font-medium text-gray-800 mb-2">
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-800 mb-2">
                         Email
                     </label>
                     <div className="relative">
@@ -120,7 +104,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ login }) => {
                         <input
                         id="email"
                         name="email"
-                        type="text"
+                        type="email"
                         required
                         value={formData.email}
                         onChange={handleInputChange}

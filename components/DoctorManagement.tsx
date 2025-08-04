@@ -1,12 +1,11 @@
 // components/DoctorManagement.tsx
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { UserCheck, Plus, Search, Edit, Trash2, Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { AddDoctorModal } from './AddDoctorModal';
 import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
 import { UpdateDoctorModal } from './UpdateDoctorModal';
-import { useAuth } from '@/hooks/useAuth';
 import { API_BASE_URL } from '@/utils/config';
 
 interface DoctorManagementProps {
@@ -25,6 +24,7 @@ interface Doctor {
   name: string;
   specialization: string;
   hospital: {
+    id: string | undefined;
     name: string,
     address: {
         street: string;
@@ -45,9 +45,13 @@ interface Doctor {
   patients: number;
 }
 
+interface DoctorApiResponse {
+  success: boolean;
+  doctors: Doctor[];
+}
+
 export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
@@ -61,19 +65,6 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
     doctor.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (doctor.hospital?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false)
   );
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Active':
-        return 'bg-green-100 text-green-800';
-      case 'Inactive':
-        return 'bg-gray-100 text-gray-800';
-      case 'On Leave':
-        return 'bg-yellow-100 text-yellow-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
 
   // Delete a doctor
   const handleDelete = async () => {
@@ -101,18 +92,18 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
   }
 
   // Fetching doctor data
-  const fetchDoctors = () => {
+  const fetchDoctors = useCallback(() => {
     fetch(`${API_BASE_URL}/doctors`)
     .then((res) => res.json())
-    .then((data) => {
+    .then((data: DoctorApiResponse) => {
         if (data.success && Array.isArray(data.doctors)) {
             let activeDoctors = data.doctors.filter(
-                (doctor: any) => doctor.status === "Active"
+                (doctor: Doctor) => doctor.status === "Active"
             );
 
             if (user?.role === "hospital") {
                 activeDoctors = activeDoctors.filter(
-                    (doc: any) => doc.hospital.id === user?.linkedEntityId
+                    (doc: Doctor) => doc.hospital.id === user?.linkedEntityId
                 );
             }
             setDoctors(activeDoctors);
@@ -122,11 +113,11 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
     })
     .catch(err => console.error("Failed to fetch doctors", err))
     .finally(() => setIsLoading(false));
-  }
+  }, [user?.role, user?.linkedEntityId]);
 
   useEffect(() => {
     fetchDoctors();
-  }, []);
+  }, [fetchDoctors]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -138,7 +129,7 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
 
       {/* Update Doctor Modal */}
       {showUpdateModal && (
-        <UpdateDoctorModal isModalOpen={showAddModal} onClose={() => setShowUpdateModal(false)} selectedDoctorId={selectedDoctorId} onSuccess={fetchDoctors} />
+        <UpdateDoctorModal isModalOpen={showUpdateModal} onClose={() => setShowUpdateModal(false)} selectedDoctorId={selectedDoctorId} onSuccess={fetchDoctors} />
       )}
 
       {/* Delete Confirm Modal */}
@@ -203,9 +194,6 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 mb-1">{doctor.name}</h3>
                   <p className="text-sm text-blue-600 font-medium mb-2">{doctor.specialization}</p>
-                  {/* <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(doctor.status)}`}>
-                    {doctor.status}
-                  </span> */}
                 </div>
                 <div className="flex space-x-2">
                   <button 
@@ -257,17 +245,6 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
                   </div>
                 </div>
               </div>
-
-              {/* <div className="pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-blue-600">{doctor.experience}</p>
-                  <p className="text-xs text-gray-500">Years Experience</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-green-600">{doctor.patients}</p>
-                  <p className="text-xs text-gray-500">Current Patients</p>
-                </div>
-              </div> */}
             </div>
           </div>
         ))}

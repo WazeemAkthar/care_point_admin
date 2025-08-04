@@ -14,6 +14,7 @@ interface UpdateDoctorModalProps {
 }
 
 interface Hospital {
+    isActive: boolean;
     id: string,
     name: string
 }
@@ -32,7 +33,8 @@ interface FormData {
 
 const convertTo24HourFormat = (time12h: string): string => {
     const [time, modifier] = time12h.split(" ");
-    let [hours, minutes] = time.split(":").map(Number);
+    let [hours] = time.split(":").map(Number);
+    const minutes = Number(time.split(":")[1]);
 
     if (modifier === "PM" && hours < 12) hours += 12;
     if (modifier === "AM" && hours === 12) hours = 0;
@@ -41,7 +43,6 @@ const convertTo24HourFormat = (time12h: string): string => {
 };
 
 export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
-    isModalOpen,
     onClose,
     selectedDoctorId,
     onSuccess
@@ -103,8 +104,6 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     });
 
     const selectDay = (day: string) => {
-        const weekdayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
         setFormData(prev => {
             const timeSlots = { ...prev.availableSlots };
 
@@ -209,7 +208,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                 onClose();
                 onSuccess();
             } else {
-                // Eroor handling
+                // Error handling
                 const errorMsg = data.error || data.message || "Failed to submit";
                 setError(errorMsg);
                 toast.error(errorMsg)
@@ -230,7 +229,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         .then((data) => {
             if (data.success && Array.isArray(data.hospitals)) {
                 const activeHospitals = data.hospitals.filter(
-                    (hospital: any) => hospital.isActive === true
+                    (hospital: Hospital) => hospital.isActive === true
                 );
                 // console.log(data.hospitals)
                 setHospitals(activeHospitals || []);
@@ -283,7 +282,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                     <X />
                 </button>
 
-                <h1 className='text-3xl font-semibold text-black text-center'>Update Doctor's Information</h1>
+                <h1 className='text-3xl font-semibold text-black text-center'>Update Doctor&apos;s Information</h1>
 
                 <form action="" onSubmit={handleSumit} className='text-gray-300 mt-5 max-w-[400px] w-full'>
                     <div className="flex flex-col gap-3">
@@ -388,6 +387,11 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                         <button className="w-full rounded-md shadow-2xl p-3 bg-blue-600 mt-8 text-white">
                             {isLoading ? "Submitting" : "Submit"}
                         </button>
+                        {error && (
+                            <div className="text-red-500 text-sm mt-2">
+                                {error}
+                            </div>
+                        )}
                     </div>
                 </form>
             </div>

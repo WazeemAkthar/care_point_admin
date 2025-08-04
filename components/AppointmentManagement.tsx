@@ -1,4 +1,4 @@
-import { CalendarClock, Phone, Plus, Search, Users } from "lucide-react";
+import { CalendarClock, Phone, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { ViewAppointment } from "./ViewAppointment";
 import { API_BASE_URL } from "@/utils/config";
@@ -44,10 +44,10 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
     const [searchTerm, setSearchTerm] = useState('');
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [showViewModal, setShowViewModal] = useState(false);
-    const [showEditModal, setShowEditModal] = useState(false);
+    const [] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [limit, setLimit] = useState(10);
+    const [limit] = useState(10);
     const [selectedAppointment, setSelecedAppointment] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 

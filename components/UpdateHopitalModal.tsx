@@ -33,7 +33,6 @@ interface FormData {
 }
 
 export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
-    isModalOpen,
     onClose,
     selectedHospitalId,
     onSuccess

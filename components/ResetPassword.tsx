@@ -58,6 +58,7 @@ export const ResetPassword: React.FC<ResetPasswordProps> = ({ email, login }) =>
                 setError(result.error || "Password reset failed");
                 toast.error(result.error || "Password reset failed");
             }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             setError("Something went wrong");
             toast.error("Something went wrong");

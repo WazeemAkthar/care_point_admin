@@ -49,7 +49,6 @@ interface Hospital {
 }
 
 export const ViewAppointment: React.FC<ViewAppointmentProps> = ({
-    isModalOpen,
     selectedAppointment,
     onClose,
 }) => {
@@ -102,7 +101,7 @@ export const ViewAppointment: React.FC<ViewAppointmentProps> = ({
                                 <span>{appointment?.patientName}</span>
                             </div>
                             <div className="text-black flex flex-wrap gap-5 justify-between">
-                                <span className="text-gray-400 font-semibold">Patient's Phone</span>
+                                <span className="text-gray-400 font-semibold">Patient&apos;s Phone</span>
                                 <span>{appointment?.phone}</span>
                             </div>
                             <div className="text-black flex flex-wrap gap-5 justify-between">

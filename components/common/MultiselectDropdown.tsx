@@ -1,7 +1,7 @@
 // components/common/MultiselectDropdown.tsx
 "use client"
 
-import { Search, SearchIcon, Tag, X } from "lucide-react"
+import { SearchIcon, X } from "lucide-react"
 import React, { useRef, useState } from "react"
 
 interface MultiselectDropdownProps {
@@ -115,7 +115,7 @@ export const MultiselectDropdown: React.FC<MultiselectDropdownProps> = ({
                 {menuOpen &&
                     <div className="bg-white absolute shadow-md rounded-md w-full max-h-52 mt-2 p-1 flex border overflow-y-auto text-gray-400">
                         <ul className="w-full">
-                            {filteredOptions?.length ? filteredOptions.map((option, index) => (
+                            {filteredOptions?.length ? filteredOptions.map((option) => (
                                 <li 
                                     key={option} 
                                     className="px-2 py-1.5 cursor-pointer hover:bg-blue-50 hover:text-blue-500 rounded-md w-full"

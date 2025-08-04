@@ -38,15 +38,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
     { id: 'settings', label: 'Settings', icon: Settings, roles: ["admin"] },
   ];
 
-  const dashboardStats = {
-    totalFiles: 245,
-    activeUsers: 18,
-    storageUsed: 65,
-    reports: 12,
-    hospitals: 8,
-    doctors: 42
-  };
-
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
