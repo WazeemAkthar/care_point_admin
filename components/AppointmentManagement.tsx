@@ -1,6 +1,7 @@
-import { CalendarClock, Phone, Plus, Search } from "lucide-react";
+import { CalendarClock, Phone, Plus, Search, Users } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { ViewAppointment } from "./ViewAppointment";
+import { API_BASE_URL } from "@/utils/config";
 
 interface AppointmentManagementProps {
     user: User
@@ -48,6 +49,7 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
     const [totalPages, setTotalPages] = useState(1);
     const [limit, setLimit] = useState(10);
     const [selectedAppointment, setSelecedAppointment] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     // Filter data
     const filteredAppointment = appointments.filter(appointment =>
@@ -62,7 +64,9 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
 
     // Fetching appointment data
     const fetchAppointments = (page = 1, pageSize = 10) => {
-        let url = `http://localhost:5000/api/appointments?page=${page}&limit=${pageSize}`;
+        setIsLoading(true);
+
+        let url = `${API_BASE_URL}/appointments?page=${page}&limit=${pageSize}`;
 
         if (user.role === "doctor" || user.role === "hospital") {
             url += `&type=${user.role}&linkedEntityId=${user.linkedEntityId}`;
@@ -85,7 +89,8 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
                     
                 }           
             })
-            .catch(err => console.error("Failed to fetch appointments", err));
+            .catch(err => console.error("Failed to fetch appointments", err))
+            .finally(() => setIsLoading(false));
     }
 
     useEffect(() => {
@@ -99,32 +104,33 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
                 <ViewAppointment isModalOpen={showViewModal} onClose={() => setShowViewModal(false)} selectedAppointment={selectedAppointment} />
             }
 
-            {/* <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center">
                     <CalendarClock className="w-6 h-6 sm:w-7 sm:h-7 mr-2 text-blue-600" />
                     Appointment Management
                 </h2>
-                <button
+                {/* <button
                     className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium cursor-pointer"
                 >
                     <Plus className="w-4 h-4 mr-2" />
                     Add Appointment
-                </button>
-            </div> */}
+                </button> */}
+            </div>
 
             {/* Search and Filters */}
             <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-100">
+                
                 <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <input
-                        type="text"
-                        placeholder="Search appointments..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                </div>
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <input
+                            type="text"
+                            placeholder="Search appointments..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                    </div>
                 </div>
             </div>
 
@@ -199,10 +205,14 @@ export const AppointmentManagement: React.FC<AppointmentManagementProps> = ({ us
                             </tbody>
                         </table>
                     </div>
-                ) : (
+                ) : !isLoading ? (
                     <div className="text-center py-12 bg-white">
                         <CalendarClock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                         <p className="text-gray-500">No appointments found</p>
+                    </div>
+                ) : (
+                    <div className="text-center py-12">
+                        <p className='text-gray-400 text-2xl'>Loading Appointments...</p>
                     </div>
                 )}
             </div>

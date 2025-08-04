@@ -6,6 +6,7 @@ import { AddHospitalModal } from './AddHospitalModal';
 import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
 import { UpdateHopitalModal } from './UpdateHopitalModal';
+import { API_BASE_URL } from '@/utils/config';
 
 interface Hospital {
   id: string;
@@ -56,7 +57,7 @@ export const HospitalManagement: React.FC = () => {
   // Delete a hospital
   const handleDelete = async () => {
     try {
-        const response = await fetch(`http://localhost:5000/api/hospitals/${selectedHospitalId}`, {
+        const response = await fetch(`${API_BASE_URL}/hospitals/${selectedHospitalId}`, {
             method: "DELETE",
         });
 
@@ -78,7 +79,9 @@ export const HospitalManagement: React.FC = () => {
 
   // Fetching hospital data
   const fetchHospitals = () => {
-    fetch("http://localhost:5000/api/hospitals")
+    setIsLoading(true);
+
+    fetch(`${API_BASE_URL}/hospitals`)
     .then((res) => res.json())
     .then((data) => {
         if (data.success && Array.isArray(data.hospitals)) {
@@ -256,13 +259,19 @@ export const HospitalManagement: React.FC = () => {
       </div>
 
       {/* Empty State */}
-      {filteredHospitals.length === 0 && (
+      {(filteredHospitals.length === 0 && !isLoading) && (
         <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-100">
           <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-500">No hospitals found matching your search.</p>
         </div>
       )}
-      
+
+      {/* Loading Data */}
+      {isLoading && (
+        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-100">
+          <p className='text-gray-400 text-2xl'>Loading Hospitals...</p>
+        </div>
+      )}
     </div>
   );
 };

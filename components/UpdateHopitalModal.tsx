@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import toast from "react-hot-toast";
 import { MultiselectDropdown } from "./common/MultiselectDropdown";
+import { API_BASE_URL } from "@/utils/config";
 
 interface UpdateHospitalModalProps {
     isModalOpen: boolean;
@@ -147,7 +148,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
         setError("");
 
         try {
-            const response = await fetch(`http://localhost:5000/api/hospitals/${selectedHospitalId}`, {
+            const response = await fetch(`${API_BASE_URL}/hospitals/${selectedHospitalId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -177,7 +178,7 @@ export const UpdateHopitalModal: React.FC<UpdateHospitalModalProps> = ({
     useEffect(() => {
         if (!selectedHospitalId) return;
 
-        fetch(`http://localhost:5000/api/hospitals/${selectedHospitalId}`)
+        fetch(`${API_BASE_URL}/hospitals/${selectedHospitalId}`)
         .then((res) => res.json())
         .then((data) => {
             if (data.success) {

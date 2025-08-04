@@ -2,6 +2,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { FileText, Users, HardDrive, ClipboardList, Building2, UserCheck } from 'lucide-react';
+import { API_BASE_URL } from '@/utils/config';
 
 interface DashboardStatsData {
     totalFiles: number;
@@ -19,7 +20,7 @@ export const DashboardStats: React.FC = () => {
     // Fetch dashboard stats
     const fetchDashboardStats = async () => {
         try {
-            const res = await fetch("http://localhost:5000/api/dashboard");
+            const res = await fetch(`${API_BASE_URL}/dashboard`);
             const data = await res.json();
 
             if (data.success && data.stats) {

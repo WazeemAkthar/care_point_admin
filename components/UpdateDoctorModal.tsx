@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import { Dropdown } from "./common/Dropdown";
 import toast from "react-hot-toast";
+import { API_BASE_URL } from "@/utils/config";
 
 interface UpdateDoctorModalProps {
     isModalOpen: boolean;
@@ -28,6 +29,16 @@ interface FormData {
         [day: string]: { from: string; to: string}[];
     };
 }
+
+const convertTo24HourFormat = (time12h: string): string => {
+    const [time, modifier] = time12h.split(" ");
+    let [hours, minutes] = time.split(":").map(Number);
+
+    if (modifier === "PM" && hours < 12) hours += 12;
+    if (modifier === "AM" && hours === 12) hours = 0;
+
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+};
 
 export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     isModalOpen,
@@ -160,13 +171,34 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
         setIsLoading(true);
         setError("");
 
+        // Convert 24-hour time to 12-hour format with AM/PM
+        const convertTo12HourFormat = (time24: string): string => {
+            const [hour, minute] = time24.split(":").map(Number);
+            const suffix = hour >= 12 ? "PM" : "AM";
+            const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+            return `${String(hour12).padStart(2, "0")}:${minute.toString().padStart(2, "0")} ${suffix}`;
+        };
+
+        // Format slots before sending
+        const formattedAvailableSlots: Record<string, string[]> = {};
+        for (const [day, slots] of Object.entries(formData.availableSlots)) {
+            formattedAvailableSlots[day] = slots
+                .filter((slot) => slot.from) // skip if `from` is empty
+                .map((slot) => convertTo12HourFormat(slot.from));
+        }
+
+        const payload = {
+            ...formData,
+            availableSlots: formattedAvailableSlots,
+        };
+
         try {
-            const response = await fetch(`http://localhost:5000/api/doctors/${selectedDoctorId}`, {
+            const response = await fetch(`${API_BASE_URL}/doctors/${selectedDoctorId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify(payload),
             });
 
             const data = await response.json();
@@ -193,7 +225,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
 
     // Fetching hospital data
     useEffect(() => {
-        fetch("http://localhost:5000/api/hospitals")
+        fetch(`${API_BASE_URL}/hospitals`)
         .then((res) => res.json())
         .then((data) => {
             if (data.success && Array.isArray(data.hospitals)) {
@@ -213,16 +245,24 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
     useEffect(() => {
         if (!selectedDoctorId) return;
 
-        fetch(`http://localhost:5000/api/doctors/${selectedDoctorId}`)
+        fetch(`${API_BASE_URL}/doctors/${selectedDoctorId}`)
         .then((res) => res.json())
         .then((data) => {
             if (data && data.doctor.hospital?.id) {
-                setFormData(
-                    {
-                        ...data.doctor || [],
-                        hospital: data.doctor.hospital.id
-                    }
-                );
+                const formattedSlots: FormData["availableSlots"] = {};
+                for (const day in data.doctor.availableSlots) {
+                    const times = data.doctor.availableSlots[day];
+                    formattedSlots[day] = times.map((time: string) => ({
+                        from: convertTo24HourFormat(time),
+                        to: "" // Optional: set empty or actual 'to' if available
+                    }));
+                }
+
+                setFormData({
+                    ...data.doctor,
+                    hospital: data.doctor.hospital.id,
+                    availableSlots: formattedSlots
+                });
             } else {
                 console.log("Unexpected API response");
             }
@@ -308,6 +348,7 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                                     <h4 className="text-sm text-black font-medium mb-2">{day}</h4>
                                     {slots.map((slot, index) => (
                                         <div key={index} className="flex items-center gap-2 mb-2">
+                                            <span className="text-black">From</span>
                                             <input
                                                 type="time"
                                                 value={slot.from}
@@ -315,14 +356,14 @@ export const UpdateDoctorModal: React.FC<UpdateDoctorModalProps> = ({
                                                 className="border px-2 py-1 rounded text-gray-600"
                                                 required
                                             />
-                                            <span className="text-black">to</span>
+                                            {/* <span className="text-black">to</span>
                                             <input
                                                 type="time"
                                                 value={slot.to}
                                                 onChange={(e) => handleTimeSlotChange(day, index, "to", e.target.value)}
                                                 className="border px-2 py-1 rounded text-gray-600"
                                                 required
-                                            />
+                                            /> */}
                                             {slots.length > 1 && (
                                                 <button
                                                     type="button"

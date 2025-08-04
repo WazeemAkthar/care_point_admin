@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import { ConfirmModal } from "./common/DeleteConfirmModal"
 import { useAuth } from "@/hooks/useAuth"
+import { API_BASE_URL } from "@/utils/config"
 
 interface UserManagementProps {
     user: User;
@@ -29,6 +30,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
     const [totalPages, setTotalPages] = useState(1);
     const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
     const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     // Filter data
     const filteredUsers = users.filter(user =>
@@ -40,7 +42,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
     // Delete user
     const handleDelete = async () => {
     try {
-        const response = await fetch(`http://localhost:5000/api/users/${selectedUserId}`, {
+        const response = await fetch(`${API_BASE_URL}/users/${selectedUserId}`, {
             method: "DELETE",
         });
 
@@ -63,6 +65,8 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
 
     // Fetching users data
     const fetchUsers = () => {
+        setIsLoading(true);
+
         const query = new URLSearchParams({
             page: page.toString(),
             limit: limit.toString(),
@@ -75,7 +79,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
             query.append("linkedEntityId", user.linkedEntityId || "");
         }
 
-        fetch(`http://localhost:5000/api/users?${query.toString()}`)
+        fetch(`${API_BASE_URL}/users?${query.toString()}`)
             .then((res) => res.json())
             .then((data) => {
                 if (data.success && Array.isArray(data.users)) {  
@@ -101,7 +105,8 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
                     console.log("Unexpected API response");
                 }
             })
-            .catch(err => console.error("Failed to fetch users", err));
+            .catch(err => console.error("Failed to fetch users", err))
+            .finally(() => setIsLoading(false));
     }
 
     useEffect(() => {
@@ -183,10 +188,14 @@ export const UserManagement: React.FC<UserManagementProps> = ({ user }) => {
                                 </tbody>
                             </table>
                         </div>
-                    ) : (
+                    ) : !isLoading ? (
                         <div className="text-center py-12 bg-white">
                             <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                             <p className="text-gray-500">No users found</p>
+                        </div>                        
+                    ): (
+                        <div className="text-center py-12">
+                            <p className='text-gray-400 text-2xl'>Loading Users...</p>
                         </div>
                     )}
                 </div>

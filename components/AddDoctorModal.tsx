@@ -4,6 +4,7 @@ import { Minus, X } from "lucide-react";
 import React, { useEffect, useState } from "react"
 import { Dropdown } from "./common/Dropdown";
 import toast from "react-hot-toast";
+import { API_BASE_URL } from "@/utils/config";
 
 interface AddDoctorModalProps {
     isModalOpen: boolean;
@@ -24,9 +25,16 @@ interface FormData {
     phone: string;
     consultationFee: string;
     availableSlots: {
-        [day: string]: { from: string; to: string}[];
+        [day: string]: { from: string }[];
     };
 }
+
+const convertTo12HourFormat = (time24: string): string => {
+  const [hour, minute] = time24.split(":").map(Number);
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${String(hour12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${ampm}`;
+};
 
 export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
     isModalOpen,
@@ -99,7 +107,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
             if (day in timeSlots) {
                 delete timeSlots[day];
             } else {
-                timeSlots[day] = [{ from: "", to: "" }];
+                timeSlots[day] = [{ from: "" }];
             }
 
             return { ...prev, availableSlots: timeSlots };
@@ -160,13 +168,27 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
         setIsLoading(true);
         setError("");
 
+        // Convert availableSlots to 12-hour format strings
+        const formattedSlots: Record<string, string[]> = {};
+        for (const day in formData.availableSlots) {
+            formattedSlots[day] = formData.availableSlots[day]
+                .map(slot => convertTo12HourFormat(slot.from)) // <-- convert here
+                .filter(time => time); // ensure valid
+        }
+
+        const payload = {
+            ...formData,
+            consultationFee: Number(formData.consultationFee),
+            availableSlots: formattedSlots,
+        };
+
         try {
-            const response = await fetch("http://localhost:5000/api/doctors", {
+            const response = await fetch(`${API_BASE_URL}/doctors`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify(payload),
             });
 
             const data = await response.json();
@@ -193,7 +215,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
 
     // Fetching hospital data
     useEffect(() => {
-        fetch("http://localhost:5000/api/hospitals")
+        fetch(`${API_BASE_URL}/hospitals`)
         .then((res) => res.json())
         .then((data) => {
             if (data.success && Array.isArray(data.hospitals)) {
@@ -287,6 +309,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
                                     <h4 className="text-sm text-black font-medium mb-2">{day}</h4>
                                     {slots.map((slot, index) => (
                                         <div key={index} className="flex flex-wrap items-center gap-2 mb-2">
+                                            <span className="text-black">From</span>
                                             <input
                                                 type="time"
                                                 value={slot.from}
@@ -294,14 +317,14 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
                                                 className="border px-2 py-1 rounded text-gray-600"
                                                 required
                                             />
-                                            <span className="text-black">to</span>
+                                            {/* <span className="text-black">to</span>
                                             <input
                                                 type="time"
                                                 value={slot.to}
                                                 onChange={(e) => handleTimeSlotChange(day, index, "to", e.target.value)}
                                                 className="border px-2 py-1 rounded text-gray-600"
                                                 required
-                                            />
+                                            /> */}
                                             {slots.length > 1 && (
                                                 <button
                                                     type="button"

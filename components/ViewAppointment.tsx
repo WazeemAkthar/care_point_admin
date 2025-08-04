@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/utils/config";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -56,7 +57,7 @@ export const ViewAppointment: React.FC<ViewAppointmentProps> = ({
     const [appointment, setAppointment] = useState<Appointment>();
 
     const fetchAppointment = () => {
-        fetch(`http://localhost:5000/api/appointments/${selectedAppointment}`)
+        fetch(`${API_BASE_URL}/appointments/${selectedAppointment}`)
             .then((res) => res.json())
             .then((data) => {
                 if (data) {

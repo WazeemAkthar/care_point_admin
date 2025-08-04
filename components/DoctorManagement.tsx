@@ -7,6 +7,7 @@ import { ConfirmModal } from './common/DeleteConfirmModal';
 import toast from 'react-hot-toast';
 import { UpdateDoctorModal } from './UpdateDoctorModal';
 import { useAuth } from '@/hooks/useAuth';
+import { API_BASE_URL } from '@/utils/config';
 
 interface DoctorManagementProps {
     user: User
@@ -39,7 +40,7 @@ interface Doctor {
   status: 'Active' | 'Inactive' | 'On Leave';
   consultationFee: string;
   availableSlots: {
-    [day: string]: { from: string; to: string}[];
+    [day: string]: { from: string; }[];
   };
   patients: number;
 }
@@ -77,7 +78,7 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
   // Delete a doctor
   const handleDelete = async () => {
     try {
-        const response = await fetch(`http://localhost:5000/api/doctors/${selectedDoctorId}`, {
+        const response = await fetch(`${API_BASE_URL}/doctors/${selectedDoctorId}`, {
             method: "DELETE",
         });
 
@@ -101,7 +102,7 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
 
   // Fetching doctor data
   const fetchDoctors = () => {
-    fetch("http://localhost:5000/api/doctors")
+    fetch(`${API_BASE_URL}/doctors`)
     .then((res) => res.json())
     .then((data) => {
         if (data.success && Array.isArray(data.doctors)) {
@@ -247,17 +248,12 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
                 <div className="flex items-center">
                   <Clock className="w-4 h-4 mr-2 flex-shrink-0" />
                   <div>
-                    {doctor.availableSlots &&
-                        Object.entries(doctor.availableSlots).map(([day, slots]) => (
-                            <div key={day}>
-                                <strong>{day}:</strong>{" "}
-                                {(slots as { from: string; to: string }[])
-                                    .map(slot => `${slot.from} - ${slot.to}`)
-                                    .join(", ")
-                                }
-                            </div>
-                        ))
-                    }
+                    {doctor.availableSlots && Object.entries(doctor.availableSlots).map(([day, slots]) => (
+                        <div key={day}>
+                            <strong>{day}:</strong>{" "}
+                            {slots.map((time) => `From ${time}`).join(", ")}
+                        </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -278,10 +274,17 @@ export const DoctorManagement: React.FC<DoctorManagementProps> = ({ user }) => {
       </div>
 
       {/* Empty State */}
-      {filteredDoctors.length === 0 && (
+      {(filteredDoctors.length === 0 && !isLoading) && (
         <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-100">
           <UserCheck className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-500">No doctors found matching your search.</p>
+        </div>
+      )}
+
+      {/* Loading Data */}
+      {isLoading && (
+        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-100">
+          <p className='text-gray-400 text-2xl'>Loading Doctors...</p>
         </div>
       )}
     </div>

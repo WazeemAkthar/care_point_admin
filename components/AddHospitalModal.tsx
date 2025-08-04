@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MultiselectDropdown } from './common/MultiselectDropdown';
+import { API_BASE_URL } from '@/utils/config';
 
 interface AddHospitalModalProps {
     isModalOpen: boolean;
@@ -159,7 +160,7 @@ export const AddHospitalModal: React.FC<AddHospitalModalProps> = ({
         setError("");
 
         try {
-            const response = await fetch("http://localhost:5000/api/hospitals", {
+            const response = await fetch(`${API_BASE_URL}/hospitals`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

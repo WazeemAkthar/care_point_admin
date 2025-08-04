@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { User, AuthData, LoginResult, AuthContextType, ResetPasswordResult } from '@/types/auth';
+import { API_BASE_URL } from '@/utils/config';
 
 export const useAuth = (): AuthContextType => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -44,7 +45,7 @@ export const useAuth = (): AuthContextType => {
     // return { success: false, error: 'Invalid credentials' };
 
     try {
-        const res = await fetch("http://localhost:5000/api/auth/login", {
+        const res = await fetch(`${API_BASE_URL}/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify({ email, password }),
@@ -86,7 +87,7 @@ export const useAuth = (): AuthContextType => {
 
   const resetPassword = async (email: string, newPassword: string): Promise<ResetPasswordResult> => {
     try {
-        const res = await fetch("http://localhost:5000/api/auth/change-password", {
+        const res = await fetch(`${API_BASE_URL}/auth/change-password`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, newPassword }),

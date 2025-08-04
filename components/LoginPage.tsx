@@ -181,6 +181,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ login }) => {
                     <button
                         type="button"
                         className="text-sm text-green-600 hover:text-green-800 font-medium"
+                        onClick={() => setShowResetPassword(true)}
                     >
                         Forgot password?
                     </button>
